@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Search Without AI icon (edge-to-edge gradient, vector shapes)."""
+"""Render AiRemover extension icon (edge-to-edge gradient, vector shapes)."""
 from __future__ import annotations
 
 import math

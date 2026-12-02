@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Headless-style DOM checks + GUI screenshots for Search Without AI (v0.1.x).
+ * Headless-style DOM checks + GUI screenshots for AiRemover.
  * Run from repo root (needs DISPLAY and /tmp/node_modules/playwright-core):
  *   DISPLAY=:1 node scripts/run-extension-tests.mjs
  */

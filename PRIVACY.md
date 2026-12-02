@@ -1,10 +1,10 @@
-# Privacy Policy — Search Without AI
+# Privacy Policy — AiRemover
 
 **Effective date:** November 25, 2026  
-**Extension:** Search Without AI (Chrome extension, Manifest V3)  
+**Extension:** AiRemover: Search and Browse Without Ai (Chrome extension, Manifest V3)  
 **Repository:** https://github.com/n0social/SearchbeforeAi
 
-This policy describes how **Search Without AI** (“the extension,” “we,” “our”) handles information when you use the extension. We built it so we **do not need your personal data** to make it work.
+This policy describes how **AiRemover** (“the extension,” “we,” “our”) handles information when you use the extension. We built it so we **do not need your personal data** to make it work.
 
 ## Summary
 
@@ -16,7 +16,7 @@ This policy describes how **Search Without AI** (“the extension,” “we,” 
 
 ## Who this applies to
 
-Anyone who installs or uses Search Without AI from source, a release package, or the Chrome Web Store (when published).
+Anyone who installs or uses AiRemover from source, a release package, or the Chrome Web Store (when published).
 
 ## Information the extension processes
 

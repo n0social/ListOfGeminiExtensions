@@ -1,6 +1,6 @@
-# Search Without AI
+# AiRemover: Search and Browse Without Ai
 
-**Search Without AI** is a free  Chrome extension that restores a classic Google Search experience: **blue links and web results first**, without AI summaries and AI Mode chrome in your face.
+**AiRemover** is a free Chrome extension that restores a classic Google Search experience: **blue links and web results first**, without AI summaries and AI Mode chrome in your face.
 
 Use it when you want to remember what searching felt like before AI Overviews, the AI Mode tab, and the Gemini sidebar became part of every results page.
 
@@ -26,14 +26,14 @@ Download the packaged extension, extract it, then load the **folder** in Chrome 
 
 | Version | File |
 | -------- | ---- |
-| **0.1.13** | [**search-without-ai-v0.1.13.zip**](dist/search-without-ai-v0.1.13.zip) |
+| **0.2.0** | [**airemover-v0.2.0.zip**](dist/airemover-v0.2.0.zip) |
 
 **Download (direct link — main branch):**
 
-[![](https://img.shields.io/badge/Download-search--without--ai--v0.1.13.zip-blue)](https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1.13.zip)
+[![](https://img.shields.io/badge/Download-airemover--v0.2.0.zip-blue)](https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/airemover-v0.2.0.zip)
 
 ```
-https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1.13.zip
+https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/airemover-v0.2.0.zip
 ```
 
 > Chrome does not install from a `.zip` directly. Unzip first, then **Load unpacked** and select the extracted folder (it must contain `manifest.json` at the top level).
@@ -44,13 +44,13 @@ https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1
 ./scripts/package-extension.sh
 ```
 
-Output: `dist/search-without-ai-v<version>.zip` (version from `extension/manifest.json`).
+Output: `dist/airemover-v<version>.zip` (version from `extension/manifest.json`).
 
 ## Install
 
 ### From the downloaded ZIP
 
-1. Download [**search-without-ai-v0.1.13.zip**](dist/search-without-ai-v0.1.13.zip) ([raw ZIP on GitHub](https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1.13.zip)) and extract it to a folder on your computer.
+1. Download [**airemover-v0.2.0.zip**](dist/airemover-v0.2.0.zip) ([raw ZIP on GitHub](https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/airemover-v0.2.0.zip)) and extract it to a folder on your computer.
 2. Open Chrome → `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the **extracted** folder (not the `.zip` file).
@@ -66,7 +66,7 @@ Then **Load unpacked** → select the `extension/` directory in the clone.
 
 ### After updates
 
-On `chrome://extensions`, click **Reload** on **Search Without AI**, then refresh open Google tabs.
+On `chrome://extensions`, click **Reload** on **AiRemover**, then refresh open Google tabs.
 
 ## Settings
 

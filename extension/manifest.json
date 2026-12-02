@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Search Without AI",
-  "version": "0.1.13",
-  "description": "Hide AI Overviews, AI Mode, and the Google AI agent sidebar on Search—classic web results.",
+  "name": "AiRemover: Search and Browse Without Ai",
+  "version": "0.2.0",
+  "description": "Hide Google AI Overviews, AI Mode, and the Gemini sidebar—search and browse with classic web results.",
   "permissions": ["storage"],
   "action": {
-    "default_title": "Search Without AI",
+    "default_title": "AiRemover",
     "default_popup": "popup/popup.html"
   },
   "icons": {
