@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture — Google Search layout</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        display: flex;
+        min-height: 900px;
+      }
+      #gemini-dock {
+        width: 280px;
+        min-width: 280px;
+        background: #f1f3f4;
+        border-right: 1px solid #dadce0;
+        padding: 16px;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+      }
+      #gemini-dock .gwi4t {
+        font-weight: 600;
+      }
+      #main-wrap {
+        margin-left: 300px;
+        flex: 1;
+        padding: 24px;
+      }
+      #searchform input {
+        width: 420px;
+        padding: 8px;
+      }
+      #ai-overview {
+        border: 1px solid #dadce0;
+        border-radius: 12px;
+        padding: 16px;
+        margin: 16px 0;
+      }
+      #ai-overview h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .mode-tabs a {
+        margin-right: 12px;
+      }
+      #rso a h3 {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <aside id="gemini-dock" class="gwi4t" aria-label="Gemini">
+      <div class="gwi4t">Gemini</div>
+      <a href="https://gemini.google.com/chat">Start chat</a>
+    </aside>
+    <div id="rcnt">
+      <div id="main-wrap">
+        <form id="searchform" action="/search">
+          <input name="q" value="wireless mouse reviews" />
+        </form>
+        <nav class="mode-tabs" role="navigation">
+          <a href="/search?q=test">All</a>
+          <a href="/search?q=test&udm=50">AI Mode</a>
+        </nav>
+        <div id="center_col">
+          <div data-async-type="folsrch" id="ai-overview">
+            <h2>AI Overview</h2>
+            <p>Synthetic summary for fixture testing.</p>
+          </div>
+          <div id="rso">
+            <a href="https://example.com/1"><h3>Best wireless mice 2025</h3></a>
+            <a href="https://example.com/2"><h3>Review roundup</h3></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
