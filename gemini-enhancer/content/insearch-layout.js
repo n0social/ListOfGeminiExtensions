@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.0";
+  const BUILD = "0.6.1";
 
   const DEFAULTS = {
     enabled: true,
@@ -46,7 +46,7 @@
     }
     document.querySelectorAll(".gwi4t, [class*='gwi4']").forEach((el) => {
       if (el.closest("#rso")) return;
-      if (el.id === FRAME_HOST || el.id === SERP_HOST) continue;
+      if (el.id === FRAME_HOST || el.id === SERP_HOST) return;
       el.setAttribute(HIDDEN_NATIVE, "1");
       el.style.setProperty("display", "none", "important");
     });

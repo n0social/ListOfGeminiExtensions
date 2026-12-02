@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Insearch Chat debug run (fixture + optional live Google).
+ * Insearch Chat debug run (fixtures + optional live Google).
  *   node scripts/run-insearch-debug.mjs
  */
 import { createServer } from "node:http";
@@ -16,13 +16,33 @@ const REPO = path.resolve(__dirname, "..");
 const GE = path.join(REPO, "gemini-enhancer");
 const ARTIFACTS = "/opt/cursor/artifacts";
 
+const SCRIPT_ORDER = [
+  "content/frame-guard.js",
+  "content/insearch-core.js",
+  "content/gemini-dock.js",
+  "content/ai-mode-panel.js",
+  "content/insearch-layout.js",
+  "content/ai-overview-bridge.js",
+  "content/link-bridge.js",
+];
+
 const chromeMock = `
+  const noop = () => {};
   globalThis.chrome = {
     storage: {
       sync: {
-        get: (defaults, cb) => cb({ ...defaults, bridgeLinks: true }),
+        get: (defaults, cb) =>
+          cb({
+            ...defaults,
+            enabled: true,
+            splitAiMode: true,
+            splitStrategy: "navigate",
+            panelWidth: 520,
+            bridgeLinks: true,
+          }),
+        set: noop,
       },
-      onChanged: { addListener: () => {} },
+      onChanged: { addListener: noop },
     },
   };
 `;
@@ -30,22 +50,17 @@ const chromeMock = `
 async function injectScripts(page) {
   await page.addStyleTag({ path: path.join(GE, "content/insearch-layout.css") });
   await page.addScriptTag({ content: chromeMock });
-  for (const file of [
-    "content/gemini-dock.js",
-    "content/ai-mode-panel.js",
-    "content/insearch-layout.js",
-    "content/link-bridge.js",
-  ]) {
+  for (const file of SCRIPT_ORDER) {
     await page.addScriptTag({ path: path.join(GE, file) });
   }
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(500);
 }
 
 function startFixtureServer() {
   const fixtureDir = path.join(GE, "test");
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
-      const rel = (req.url === "/" ? "/fixture-insearch.html" : req.url).split("?")[0];
+      const rel = (req.url === "/" ? "/fixture-nav-split.html" : req.url).split("?")[0];
       const file = path.join(fixtureDir, path.basename(rel));
       try {
         const body = readFileSync(file);
@@ -62,9 +77,36 @@ function startFixtureServer() {
   });
 }
 
+async function runFixture(page, baseUrl, name, pathname, extraQuery = "") {
+  const q = extraQuery
+    ? `insearch_debug=1&${extraQuery}`
+    : "insearch_debug=1";
+  await page.goto(`${baseUrl}/${pathname}?${q}`, {
+    waitUntil: "load",
+  });
+  await injectScripts(page);
+  await page.waitForFunction(() => typeof globalThis.INSEARCH_debugSnapshot === "function", null, {
+    timeout: 8000,
+  });
+  const snapshot = await page.evaluate(() => globalThis.INSEARCH_debugSnapshot());
+  await page.screenshot({
+    path: path.join(ARTIFACTS, `insearch-debug-${name}.png`),
+    fullPage: true,
+  });
+  return snapshot;
+}
+
 async function main() {
   mkdirSync(ARTIFACTS, { recursive: true });
-  const report = { fixture: null, liveGoogle: null };
+  const report = {
+    version: JSON.parse(readFileSync(path.join(GE, "manifest.json"), "utf8")).version,
+    navSplitFixture: null,
+    serpOverviewFixture: null,
+    navigateIntercept: null,
+    liveGoogle: null,
+    failures: [],
+    ok: false,
+  };
 
   const browser = await chromium.launch({
     channel: "chrome",
@@ -75,37 +117,84 @@ async function main() {
 
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
-    await page.goto(`${baseUrl}/fixture-insearch.html?insearch_debug=1`, {
-      waitUntil: "load",
-    });
-    await injectScripts(page);
-    await page.waitForFunction(() => globalThis.INSEARCH_debugSnapshot, null, {
-      timeout: 5000,
-    });
-    report.fixture = await page.evaluate(() => globalThis.INSEARCH_debugSnapshot());
-    await page.screenshot({
-      path: path.join(ARTIFACTS, "insearch-debug-fixture.png"),
-      fullPage: true,
-    });
 
+    report.navSplitFixture = await runFixture(
+      page,
+      baseUrl,
+      "nav-split",
+      "fixture-nav-split.html",
+      "q=test+query&udm=50&insearch_split=1",
+    );
+    if (!report.navSplitFixture.navSplit) {
+      report.failures.push("nav-split: expected navSplit=true on udm=50&insearch_split");
+    }
+    if (!report.navSplitFixture.htmlClass?.includes("insearch-chat-nav-split")) {
+      report.failures.push("nav-split: missing insearch-chat-nav-split class");
+    }
+    const serpHost = await page.evaluate(() => {
+      const h = document.getElementById("insearch-serp-frame-host");
+      const f = document.getElementById("insearch-serp-frame");
+      return {
+        host: Boolean(h),
+        frameSrc: f?.getAttribute("src") || f?.src || null,
+        hostWidth: h?.getBoundingClientRect().width,
+      };
+    });
+    report.navSplitFixture.serpPanel = serpHost;
+    if (!serpHost.host) {
+      report.failures.push("nav-split: missing #insearch-serp-frame-host");
+    }
+    if (!serpHost.frameSrc || !String(serpHost.frameSrc).includes("q=")) {
+      report.failures.push("nav-split: SERP iframe has no search URL");
+    }
+
+    report.serpOverviewFixture = await runFixture(
+      page,
+      baseUrl,
+      "serp-overview",
+      "fixture-serp-overview.html",
+      "q=test+query",
+    );
+
+    report.navigateIntercept = await page.evaluate(() => {
+      globalThis.__lastAssign = null;
+      const orig = location.assign.bind(location);
+      location.assign = (u) => {
+        globalThis.__lastAssign = String(u);
+      };
+      const ok = globalThis.INSEARCH_openAiModePanel?.("test query");
+      return {
+        invoked: Boolean(ok),
+        lastAssign: globalThis.__lastAssign,
+        openState: globalThis.__INSEARCH_aiPanelOpen ?? null,
+      };
+    });
+    const navUrl = report.navigateIntercept.lastAssign || report.navigateIntercept.openState?.url;
+    if (!navUrl || !String(navUrl).includes("udm=50")) {
+      report.failures.push("serp-overview: INSEARCH_openAiModePanel did not build udm=50 URL");
+    } else if (!String(navUrl).includes("insearch_split=1")) {
+      report.failures.push("serp-overview: navigate URL missing insearch_split=1");
+    }
   } finally {
     server.close();
   }
 
   const live = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   try {
-    await live.goto(
-      "https://www.google.com/search?q=debug+test&insearch_debug=1",
-      { waitUntil: "domcontentloaded", timeout: 25000 },
-    );
+    await live.goto("https://www.google.com/search?q=insearch+debug&insearch_debug=1", {
+      waitUntil: "domcontentloaded",
+      timeout: 25000,
+    });
     report.liveGoogle = {
       url: live.url(),
       sorry: live.url().includes("/sorry"),
+      hasConsent: (await live.content()).includes("consent"),
     };
     if (!report.liveGoogle.sorry) {
       await live.screenshot({
         path: path.join(ARTIFACTS, "insearch-debug-live-google.png"),
       });
+      report.liveGoogle.title = await live.title();
     }
   } catch (err) {
     report.liveGoogle = { error: String(err) };
@@ -113,21 +202,9 @@ async function main() {
 
   await browser.close();
 
-  const failures = [];
-  if (!report.fixture?.dockRect || report.fixture.dockRect.right < 1300) {
-    failures.push("fixture: dock not pinned to right");
-  }
-  if (!report.fixture?.htmlClass?.includes("insearch-chat-split")) {
-    failures.push("fixture: missing split layout class");
-  }
+  report.ok = report.failures.length === 0;
 
-  report.ok = failures.length === 0;
-  report.failures = failures;
-
-  writeFileSync(
-    path.join(ARTIFACTS, "insearch-debug-report.json"),
-    JSON.stringify(report, null, 2),
-  );
+  writeFileSync(path.join(ARTIFACTS, "insearch-debug-report.json"), JSON.stringify(report, null, 2));
 
   console.log(JSON.stringify(report, null, 2));
   process.exit(report.ok ? 0 : 1);

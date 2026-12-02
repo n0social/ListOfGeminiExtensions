@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture — SERP + AI Overview</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+      #rcnt {
+        padding: 24px;
+      }
+      [data-async-type="folsrch"] {
+        border: 1px solid #ddd;
+        padding: 16px;
+        margin-bottom: 24px;
+        max-width: 640px;
+      }
+      #rso a h3 {
+        color: #1a0dab;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="searchform" action="/search">
+      <input name="q" value="test query" />
+    </form>
+    <div id="rcnt">
+      <div id="center_col">
+        <div id="folsrch-1" data-async-type="folsrch" aria-label="AI Overview">
+          <p>Test received. Everything is working properly.</p>
+          <textarea name="followup" placeholder="Ask anything"></textarea>
+          <button type="button" aria-label="Send message">Send</button>
+          <a href="/search?q=test+query&udm=50">Search more</a>
+        </div>
+        <div id="rso">
+          <a href="https://example.com/1"><h3>danicat/testquery</h3></a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

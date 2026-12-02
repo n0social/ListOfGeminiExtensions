@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture — AI Mode page + insearch_split</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        min-height: 720px;
+      }
+      #ai-main {
+        padding: 24px 40px;
+        min-height: 700px;
+        background: #f1f3f4;
+      }
+      #ai-main .composer {
+        margin-top: 24px;
+        padding: 16px;
+        background: #fff;
+        border-radius: 12px;
+        max-width: 640px;
+      }
+      #searchform input {
+        width: 320px;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="searchform" action="/search">
+      <input name="q" value="test query" />
+    </form>
+    <div id="rcnt">
+      <div id="center_col" aria-label="AI Mode">
+        <div id="ai-main" class="gwi4t">
+          <h1>AI Mode Conversation: test query</h1>
+          <p>Test received. Everything is working properly.</p>
+          <div class="composer" aria-label="AI Mode">
+            <textarea placeholder="Ask anything">follow up</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      if (!q.has("udm")) {
+        const u = new URL(location.href);
+        u.searchParams.set("udm", "50");
+        u.searchParams.set("insearch_split", "1");
+        u.searchParams.set("q", "test query");
+        history.replaceState(null, "", u.pathname + "?" + u.search);
+      }
+    </script>
+  </body>
+</html>
