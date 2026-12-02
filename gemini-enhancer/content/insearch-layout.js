@@ -158,6 +158,7 @@
 
     const docks = collectDocks();
     if (docks.length === 0) {
+      document.querySelectorAll(`[${DOCK_MARK}]`).forEach(clearDock);
       document.documentElement.classList.remove(`${ROOT}-split`);
       document.body.style.removeProperty("padding-right");
       paintDebug(docks);

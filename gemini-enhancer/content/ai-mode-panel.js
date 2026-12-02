@@ -190,11 +190,11 @@
     const fallback = globalThis.INSEARCH_collectGeminiDocks?.() || [];
     fallback.forEach((r) => roots.add(r));
 
-    const filtered = [...roots].filter(
-      (el) =>
-        !el.matches?.('a, button, [role="tab"], [role="listitem"]') &&
-        el.getBoundingClientRect().height >= 120,
-    );
+    const filtered = [...roots].filter((el) => {
+      if (el.matches?.('a, button, [role="tab"], [role="listitem"]')) return false;
+      const h = el.getBoundingClientRect().height;
+      return h >= 80 || el.matches?.("aside, [role='complementary']");
+    });
     return dedupeOutermost(new Set(filtered));
   }
 
