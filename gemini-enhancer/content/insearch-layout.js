@@ -77,9 +77,52 @@
     document.documentElement.style.removeProperty("--insearch-chat-width");
   }
 
+  function isDebug() {
+    try {
+      return new URLSearchParams(location.search).has("insearch_debug");
+    } catch {
+      return false;
+    }
+  }
+
+  function paintDebug(docks) {
+    if (!isDebug()) return;
+    let bar = document.getElementById("insearch-debug-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "insearch-debug-bar";
+      bar.style.cssText =
+        "position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0f172a;color:#a7f3d0;font:11px/1.4 ui-monospace,monospace;padding:10px;max-height:42vh;overflow:auto;border-top:2px solid #34d399;white-space:pre-wrap;";
+      document.documentElement.appendChild(bar);
+    }
+    const dock = document.querySelector(`[${DOCK_MARK}]`);
+    const rect = dock?.getBoundingClientRect();
+    const snapshot = {
+      ts: Date.now(),
+      docksFound: docks.length,
+      dockIds: docks.map((d) => d.id || d.className?.slice?.(0, 40) || d.tagName),
+      htmlClass: document.documentElement.className,
+      bodyPaddingRight: getComputedStyle(document.body).paddingRight,
+      dockMark: Boolean(dock?.hasAttribute(DOCK_MARK)),
+      dockRect: rect
+        ? {
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+          }
+        : null,
+      viewportW: window.innerWidth,
+      bridgeHits: globalThis.__INSEARCH_bridgeHits ?? 0,
+      settings,
+    };
+    bar.textContent = `Insearch debug — add ?insearch_debug=1\n${JSON.stringify(snapshot, null, 2)}`;
+    globalThis.INSEARCH_debugSnapshot = () => snapshot;
+  }
+
   function applyLayout() {
     if (!settings.enabled) {
       restoreAll();
+      paintDebug([]);
       return;
     }
 
@@ -91,6 +134,7 @@
     if (docks.length === 0) {
       document.documentElement.classList.remove(`${ROOT}-split`);
       document.body.style.removeProperty("padding-right");
+      paintDebug(docks);
       return;
     }
 
@@ -102,6 +146,8 @@
     document.querySelectorAll(`[${DOCK_MARK}]`).forEach((el) => {
       if (!docks.includes(el)) clearDock(el);
     });
+
+    paintDebug(docks);
   }
 
   let scheduled = false;

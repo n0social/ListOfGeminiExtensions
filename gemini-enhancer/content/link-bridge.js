@@ -141,6 +141,8 @@
     else if (handleExternalUrl(finalUrl, anchor)) handled = true;
 
     if (handled) {
+      globalThis.__INSEARCH_bridgeHits = (globalThis.__INSEARCH_bridgeHits || 0) + 1;
+      globalThis.__INSEARCH_lastBridge = { href: raw, at: Date.now() };
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();

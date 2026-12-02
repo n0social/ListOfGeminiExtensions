@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture — Insearch split layout</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        display: flex;
+        min-height: 700px;
+        padding-left: 280px;
+      }
+      #gemini-dock {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        background: #f1f3f4;
+        border-right: 1px solid #dadce0;
+        padding: 16px;
+      }
+      #gemini-dock.gwi4t {
+        font-weight: 600;
+      }
+      #rcnt {
+        flex: 1;
+        padding: 24px;
+      }
+      #searchform input {
+        width: 360px;
+        padding: 8px;
+      }
+      #rso a h3 {
+        margin: 0.4em 0;
+      }
+    </style>
+  </head>
+  <body>
+    <aside id="gemini-dock" class="gwi4t" aria-label="Gemini chat about this section">
+      <div class="gwi4t">Gemini</div>
+      <p>Fixture chat panel</p>
+      <a href="/search?q=wireless+mouse&tbm=isch">Image results</a>
+      <a href="https://example.com/review">External source</a>
+    </aside>
+    <div id="rcnt">
+      <form id="searchform" action="/search">
+        <input name="q" value="wireless mouse" />
+      </form>
+      <div id="center_col">
+        <div id="rso">
+          <a href="https://example.com/1"><h3>Best wireless mice</h3></a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
