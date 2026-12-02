@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.3";
+  const BUILD = "0.6.4";
 
   const DEFAULTS = {
     enabled: true,
@@ -134,15 +134,25 @@
   }
 
   function buildSerpFrameUrl() {
-    const q = globalThis.INSEARCH_getQuery?.() ?? new URL(location.href).searchParams.get("q");
-    return (
-      globalThis.INSEARCH_buildSerpUrl?.(q || " ") ??
-      (() => {
-        const u = new URL("/search", location.origin);
-        u.searchParams.set("q", q || " ");
-        return u.href;
-      })()
-    );
+    const q = globalThis.INSEARCH_getQuery?.() ?? "";
+    if (!q) return "";
+    return globalThis.INSEARCH_buildSerpUrl?.(q) ?? "";
+  }
+
+  function serpFrameTargetMatches(frame, target) {
+    if (!frame?.src || !target) return false;
+    try {
+      const a = new URL(frame.src);
+      const b = new URL(target);
+      return (
+        a.origin === b.origin &&
+        a.pathname === b.pathname &&
+        a.searchParams.get("q") === b.searchParams.get("q") &&
+        a.searchParams.get("insearch_serp_embed") === "1"
+      );
+    } catch {
+      return false;
+    }
   }
 
   function ensureSerpPanel() {
@@ -176,7 +186,7 @@
 
     const frame = document.getElementById(SERP_FRAME);
     const target = buildSerpFrameUrl();
-    if (frame && frame.src !== target) {
+    if (frame && target && !serpFrameTargetMatches(frame, target)) {
       frame.src = target;
     }
     if (frame) {

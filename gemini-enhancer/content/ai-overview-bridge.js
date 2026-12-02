@@ -1,6 +1,5 @@
 /**
  * "Ask anything" → split view: navigate to AI Mode (top frame, full UI) + web SERP in a left iframe.
- * Legacy right-iframe mode remains optional (Google AI Mode layout breaks inside iframes).
  */
 (() => {
   if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
@@ -8,8 +7,10 @@
   const HOST_ID = "insearch-ai-frame-host";
   const FRAME_ID = "insearch-ai-frame";
   const UDM = globalThis.INSEARCH_UDM ?? "50";
-  const ASK_ANYTHING =
-    /ask\s+anything|ask\s+a\s+follow|search\s+more|chat\s+more|send\s+(\u2713|message)|show\s+more/i;
+  const NAV_SUPPRESS_MS = 4500;
+
+  const OVERVIEW_ASK =
+    /ask\s+anything|ask\s+a\s+follow|search\s+more|chat\s+more|send\s+(\u2713|message)/i;
 
   const DEFAULTS = {
     enabled: true,
@@ -21,16 +22,20 @@
   /** @type {typeof DEFAULTS} */
   let settings = { ...DEFAULTS };
 
+  let lastPointerHandled = 0;
+
   const getQuery = () => globalThis.INSEARCH_getQuery?.() ?? "";
+  const rememberQuery = (q) => globalThis.INSEARCH_rememberQuery?.(q);
   const buildAiModeUrl = (query, withSplit) =>
-    globalThis.INSEARCH_buildAiModeUrl?.(query, withSplit) ??
-    (() => {
-      const u = new URL("/search", location.origin);
-      u.searchParams.set("q", query || " ");
-      u.searchParams.set("udm", UDM);
-      if (withSplit) u.searchParams.set("insearch_split", "1");
-      return u.href;
-    })();
+    globalThis.INSEARCH_buildAiModeUrl?.(query, withSplit) ?? "";
+
+  function suppressNavigate() {
+    globalThis.__INSEARCH_suppressNavigateUntil = Date.now() + NAV_SUPPRESS_MS;
+  }
+
+  function navigateSuppressed() {
+    return Date.now() < (globalThis.__INSEARCH_suppressNavigateUntil || 0);
+  }
 
   function isAiOverviewContext(el) {
     if (!el) return false;
@@ -61,7 +66,8 @@
     );
   }
 
-  function looksLikeAskAnythingControl(el) {
+  function looksLikeOverviewAskControl(el) {
+    if (!isAiOverviewContext(el)) return false;
     const label = [
       el.getAttribute?.("aria-label"),
       el.getAttribute?.("title"),
@@ -69,7 +75,7 @@
     ]
       .filter(Boolean)
       .join(" ");
-    return ASK_ANYTHING.test(label);
+    return OVERVIEW_ASK.test(label);
   }
 
   function afterPanelOpen() {
@@ -91,8 +97,22 @@
     return host;
   }
 
+  function resolveTargetUrl(urlOrQuery) {
+    const q = getQuery();
+    if (!q) return "";
+
+    if (typeof urlOrQuery === "string" && urlOrQuery.startsWith("http")) {
+      const u = new URL(urlOrQuery);
+      globalThis.INSEARCH_ensureQueryOnUrl?.(u);
+      u.searchParams.set("insearch_split", "1");
+      return u.href;
+    }
+    return buildAiModeUrl(q, true);
+  }
+
   function openAiModeInRightIframe(url) {
     const target = url || buildAiModeUrl(getQuery(), false);
+    if (!target) return false;
     ensureRightIframeHost();
     const frame = document.getElementById(FRAME_ID);
     if (frame && frame.src !== target) {
@@ -104,15 +124,12 @@
   }
 
   function openAiModeNavigate(urlOrQuery) {
-    let target;
-    if (typeof urlOrQuery === "string" && urlOrQuery.startsWith("http")) {
-      const u = new URL(urlOrQuery);
-      u.searchParams.set("insearch_split", "1");
-      target = u.href;
-    } else {
-      const q = typeof urlOrQuery === "string" ? urlOrQuery : getQuery();
-      target = buildAiModeUrl(q, true);
-    }
+    if (navigateSuppressed()) return false;
+    const target = resolveTargetUrl(urlOrQuery);
+    if (!target || target === location.href) return false;
+
+    rememberQuery(getQuery());
+    suppressNavigate();
     globalThis.__INSEARCH_aiPanelOpen = { url: target, mode: "navigate", at: Date.now() };
     location.assign(target);
     return true;
@@ -121,11 +138,14 @@
   function openAiModeSplit(urlOrQuery) {
     if (!settings.enabled || !settings.splitAiMode) return false;
     if (globalThis.INSEARCH_isNavigateSplitActive?.()) return false;
+    if (!getQuery()) return false;
+
     if (settings.splitStrategy === "iframe") {
       const href =
         typeof urlOrQuery === "string" && urlOrQuery.startsWith("http")
-          ? urlOrQuery
+          ? resolveTargetUrl(urlOrQuery)
           : buildAiModeUrl(getQuery(), false);
+      if (!href) return false;
       return openAiModeInRightIframe(href);
     }
     return openAiModeNavigate(urlOrQuery);
@@ -135,20 +155,20 @@
     if (!settings.enabled || !settings.splitAiMode) return false;
     if (globalThis.INSEARCH_isNavigateSplitActive?.()) return false;
     if (isFilterTab(el)) return false;
-    if (isAiOverviewContext(el)) return true;
-    if (looksLikeAskAnythingControl(el)) return true;
+    if (!isAiOverviewContext(el)) return false;
+    if (looksLikeOverviewAskControl(el)) return true;
     const a = el.closest?.("a[href]");
-    if (a && isAiModeLink(a.getAttribute("href") || "")) {
-      if (isAiOverviewContext(a) || a.closest("#center_col, #rcnt")) {
-        return !isFilterTab(a);
-      }
-    }
+    if (a && isAiModeLink(a.getAttribute("href") || "")) return true;
     return false;
   }
 
-  function onPointerUp(event) {
+  function onClick(event) {
     const el = event.target;
     if (!shouldIntercept(el)) return;
+
+    const now = Date.now();
+    if (now - lastPointerHandled < 400) return;
+    lastPointerHandled = now;
 
     const anchor = el.closest?.("a[href]");
     if (anchor) {
@@ -164,13 +184,11 @@
     }
 
     const isSend =
-      looksLikeAskAnythingControl(el) ||
-      el.closest?.('button[type="submit"], [data-ved][aria-label*="Send" i]');
-    if (isSend && isAiOverviewContext(el)) {
-      const box = el.closest('[data-async-type="folsrch"]');
-      const typed =
-        box?.querySelector("textarea, input[type='text']")?.value?.trim() || getQuery();
-      if (openAiModeSplit(typed)) {
+      looksLikeOverviewAskControl(el) ||
+      (isAiOverviewContext(el) &&
+        el.closest?.('button[type="submit"], [data-ved][aria-label*="Send" i]'));
+    if (isSend) {
+      if (openAiModeSplit(getQuery())) {
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
@@ -184,8 +202,7 @@
     const t = event.target;
     if (!t?.matches?.("textarea, input")) return;
     if (!isAiOverviewContext(t)) return;
-    const q = t.value?.trim() || getQuery();
-    if (openAiModeSplit(q)) {
+    if (openAiModeSplit(getQuery())) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -194,6 +211,8 @@
   function onNavigate(event) {
     if (!settings.enabled || !settings.splitAiMode) return;
     if (globalThis.INSEARCH_isNavigateSplitActive?.()) return;
+    if (navigateSuppressed()) return;
+
     const dest = event.destination?.url;
     if (!dest) return;
     let u;
@@ -207,22 +226,38 @@
     const currentUdm = new URL(location.href).searchParams.get("udm");
     if (currentUdm === UDM) return;
     if (!event.canIntercept) return;
+
     event.preventDefault();
+    globalThis.INSEARCH_ensureQueryOnUrl?.(u);
+    u.searchParams.set("insearch_split", "1");
+    const target = u.href;
+
+    suppressNavigate();
+    globalThis.__INSEARCH_aiPanelOpen = { url: target, mode: "navigate", at: Date.now() };
+
     if (settings.splitStrategy === "iframe") {
-      openAiModeInRightIframe(dest);
+      openAiModeInRightIframe(target);
+      return;
+    }
+
+    if (event.intercept) {
+      event.intercept({
+        handler: () => event.navigation.navigate(target),
+      });
     } else {
-      u.searchParams.set("insearch_split", "1");
-      openAiModeNavigate(u.href);
+      location.assign(target);
     }
   }
 
   function bind() {
-    document.addEventListener("pointerup", onPointerUp, true);
-    document.addEventListener("click", onPointerUp, true);
+    document.addEventListener("click", onClick, true);
     document.addEventListener("keydown", onEnterInOverview, true);
     if (globalThis.navigation?.addEventListener) {
       globalThis.navigation.addEventListener("navigate", onNavigate);
     }
+
+    const bootQ = getQuery();
+    if (bootQ) rememberQuery(bootQ);
   }
 
   function loadSettings() {
