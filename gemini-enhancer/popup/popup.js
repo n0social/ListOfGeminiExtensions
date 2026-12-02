@@ -1,6 +1,7 @@
 const DEFAULTS = {
   enabled: true,
-  panelWidth: 380,
+  panelWidth: 420,
+  splitAiMode: true,
   bridgeLinks: true,
   routeImagesToSearch: true,
   routeExternalAsSearch: true,
@@ -13,6 +14,7 @@ function readForm() {
   const data = new FormData(form);
   return {
     enabled: data.get("enabled") === "on",
+    splitAiMode: data.get("splitAiMode") === "on",
     panelWidth: Number(data.get("panelWidth")) || DEFAULTS.panelWidth,
   };
 }

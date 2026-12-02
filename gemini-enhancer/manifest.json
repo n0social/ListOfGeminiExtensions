@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Gemini Enhancer Tool - Insearch Chat",
-  "version": "0.4.0",
-  "description": "On Google Search, move AI Mode to a right-side panel and keep web results on the left.",
+  "version": "0.5.0",
+  "description": "Keep bacon-style web results on the left; AI Overview \"Ask anything\" opens AI Mode in a right panel—one Search page.",
   "permissions": ["storage"],
   "action": {
     "default_title": "Insearch Chat",
@@ -39,6 +39,7 @@
         "content/gemini-dock.js",
         "content/ai-mode-panel.js",
         "content/insearch-layout.js",
+        "content/ai-overview-bridge.js",
         "content/link-bridge.js"
       ],
       "run_at": "document_start",

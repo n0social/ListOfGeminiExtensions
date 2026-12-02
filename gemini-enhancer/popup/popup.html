@@ -9,12 +9,16 @@
   <body>
     <header>
       <h1>Insearch Chat</h1>
-      <p class="tagline">Move Google AI Mode to the right; search stays left</p>
+      <p class="tagline">Ask anything → AI Mode on the right; links stay left</p>
     </header>
     <form id="settings">
       <label class="row main">
         <span>Enable on Google Search</span>
         <input type="checkbox" name="enabled" checked />
+      </label>
+      <label class="row">
+        <span>Ask anything → right AI Mode panel</span>
+        <input type="checkbox" name="splitAiMode" checked />
       </label>
       <label class="row range">
         <span>Chat panel width <strong id="widthVal">380</strong>px</span>

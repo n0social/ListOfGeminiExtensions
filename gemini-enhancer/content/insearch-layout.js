@@ -5,7 +5,8 @@
 
   const DEFAULTS = {
     enabled: true,
-    panelWidth: 380,
+    panelWidth: 420,
+    splitAiMode: true,
     bridgeLinks: true,
     routeImagesToSearch: true,
     routeExternalAsSearch: true,

@@ -66,3 +66,28 @@ html.insearch-chat .gwi4t {
   left: auto !important;
   right: 0 !important;
 }
+
+/* AI Mode iframe (Ask anything → stay on SERP, chat on right) */
+#insearch-ai-frame-host {
+  position: fixed !important;
+  left: auto !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: var(--insearch-chat-width) !important;
+  max-width: min(44vw, 520px) !important;
+  min-width: 300px !important;
+  height: 100vh !important;
+  z-index: 6000 !important;
+  margin: 0 !important;
+  background: #fff;
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+}
+
+#insearch-ai-frame {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  display: block;
+}

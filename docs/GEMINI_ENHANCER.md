@@ -1,63 +1,42 @@
-# Gemini Enhancer Tool series
-
-Sky’s enhancer line for **Gemini on Chrome**. Each tool is a focused Chrome extension; this repo holds them alongside **AiRemover**.
+# Gemini Enhancer Tool — Insearch Chat
 
 ## Tool 1 — Insearch Chat (`gemini-enhancer/`)
 
-**Name (store):** `Gemini Enhancer Tool - Insearch Chat`  
-**Toolbar:** Insearch Chat
+**Store name:** `Gemini Enhancer Tool - Insearch Chat`
 
-### Problem
+### The flow you described
 
-Google Search often puts **AI Mode** (`udm=50`) and the **Gemini / agent rail** on the **left**, which squeezes results and splits attention.
+1. User searches on Google (e.g. *“Does pork bacon or cow bacon taste better?”*).
+2. **Left:** normal SERP — shopping links, articles, “People also ask,” etc.
+3. **Top:** AI Overview with follow-up / **“Ask anything”** (or similar).
+4. Today, sending that question usually **navigates to AI Mode** (`udm=50`) — a different full-page experience.
+5. **Insearch goal:** stay on the **same Search page**; **AI Mode loads on the right** in a panel while **web results stay on the left**.
 
-### Solution
+### How v0.5+ tries to do it
 
-| Zone | Layout |
-| ---- | ------ |
-| **Left** | Search bar, filters, organic results (`#center_col`, `#rso`, …) |
-| **Right** | **AI Mode** panel / Gemini agent (same DOM—repositioned, not replaced) |
+| Piece | Behavior |
+| ----- | -------- |
+| **`ai-overview-bridge.js`** | Intercepts **Ask anything** / AI Overview actions and links to `udm=50`; opens **`/search?q=…&udm=50`** in a **right-side iframe** instead of navigating the whole tab. |
+| **`ai-mode-panel.js` + layout** | If Google already shows an AI agent rail, **pins it on the right** and clears the left offset. |
+| **Left column** | Keeps `#rso` / organic results visible; does not remove the AI Overview unless you use AiRemover separately. |
 
-### Platform
+### Popup toggles
 
-- **In scope:** Google Search `/search` URLs (same regional list as AiRemover in `manifest.json`).
-- **Out of scope:** `gemini.google.com` standalone app (future tool could target that), Chrome built-in Gemini UI.
+- **Ask anything → right AI Mode panel** (`splitAiMode`) — main feature for the flow above.
+- **Panel width** — right column size.
 
-### Implementation
+### Limits (important)
 
-- `content/gemini-dock.js` — find the Gemini rail (`.gwi4t`, geometry, aria labels).
-- `content/insearch-layout.js` — pin dock right, reclaim left column, observe DOM mutations.
-- `content/insearch-layout.css` — `--insearch-chat-width`, fixed right panel.
-- `content/link-bridge.js` — **link routing** (v0.3+): intercept clicks inside the dock.
+- The right panel is a **same-origin iframe** to Google Search AI Mode. If Google blocks embedding or changes CSP, the panel may be blank; we fall back to documenting that in release notes.
+- **AiRemover** that hides the AI Overview or left rail conflicts with this tool — disable those toggles when testing Insearch.
+- Controls that are **not** links (custom web components with no `udm=50` URL) may still force navigation until we add selectors for your layout — use `?insearch_debug=1` and report what you see.
 
-### Link routing (fluid left column)
+### Debug on your machine
 
-When Gemini shows **citations, image chips, or “open” links**, Google often opens **another Gemini or overlay screen**. Insearch can **re-route** many clicks so the **left Search column** updates instead:
+`https://www.google.com/search?q=test&insearch_debug=1`
 
-| Link type | What we try |
-| --------- | ----------- |
-| `google.com/search?...` | Navigate the tab → results refresh on the **left** |
-| Image / `tbm=isch` | Same tab → **Image Search** on the left |
-| External `http(s)` | Derive a query from link text → **web Search** on the left (toggle: “External sites → Search query”) |
+HUD fields: `docksFound`, `aiPanelOpen` (from `__INSEARCH_aiPanelOpen` in console).
 
-**Limits (be honest):**
+### Series
 
-- We **cannot** run Gemini’s proprietary in-panel viewers inside `#rso`; we **intercept navigation** and map to Search where possible.
-- **Shadow DOM / closed iframes** inside the dock may block some clicks—hooks are capture-phase on the document but brittle when Google updates UI.
-- Many sites **block iframes**, so we do **not** embed arbitrary pages on the left; we use **Search** (web or images) instead of a second full-page app.
-- Whole-tab `location` updates reload layout; the right dock usually reappears after Google loads.
-- Buttons that are **not** `<a href>` (SPA handlers without links) need **per-control** handlers in a future release.
-
-### Compatibility
-
-| Extension | Interaction |
-| --------- | ----------- |
-| **AiRemover** | Turn **off** “Hide Google AI left sidebar” or disable AiRemover on Search while using Insearch Chat. |
-| **Both enabled + hide rail** | Insearch has nothing to move. |
-
-### Roadmap (later tools in the series)
-
-- _Tool 2 — TBD (e.g. gemini.google.com shortcuts)_  
-- Prompt snippets, export, keyboard shortcuts on Search or Gemini app
-
-Paste any further spec from your Gemini conversation into this file as bullets.
+Future **Gemini Enhancer** tools can ship as new folders under this repo.
