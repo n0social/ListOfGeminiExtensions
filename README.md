@@ -1,6 +1,6 @@
-# The Time Before AI
+# Search Without AI
 
-**The Time Before AI** is a free  Chrome extension that restores a classic Google Search experience: **blue links and web results first**, without AI summaries and AI Mode chrome in your face.
+**Search Without AI** is a free  Chrome extension that restores a classic Google Search experience: **blue links and web results first**, without AI summaries and AI Mode chrome in your face.
 
 Use it when you want to remember what searching felt like before AI Overviews, the AI Mode tab, and the Gemini sidebar became part of every results page.
 
@@ -14,7 +14,7 @@ Use it when you want to remember what searching felt like before AI Overviews, t
 | -------- | ------------- |
 | **AI Overview** | The generative answer block above organic results is hidden |
 | **AI Mode tab** | The `udm=50` “AI Mode” vertical tab is hidden from the filter bar |
-| **Gemini left rail** | The narrow left sidebar (gold **G**, chat history, settings) is hidden when Google shows it |
+| **Google AI left sidebar (agent)** | The narrow left sidebar (gold **G**, chat history, settings) is hidden when Google shows it |
 
 Organic results (`#rso`) stay visible. If Google’s layout shifts, we may need selector updates in a new release.
 
@@ -26,11 +26,11 @@ Download the packaged extension, extract it, then load the **folder** in Chrome 
 
 | Version | File |
 | -------- | ---- |
-| **0.1.7** | [**the-time-before-ai-v0.1.7.zip**](dist/the-time-before-ai-v0.1.7.zip) |
+| **0.1.8** | [**search-without-ai-v0.1.8.zip**](dist/search-without-ai-v0.1.8.zip) |
 
 Direct link (main branch):
 
-https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/the-time-before-ai-v0.1.7.zip
+https://github.com/n0social/SearchbeforeAi/raw/main/dist/search-without-ai-v0.1.8.zip
 
 > Chrome does not install from a `.zip` directly. Unzip first, then **Load unpacked** and select the extracted folder (it must contain `manifest.json` at the top level).
 
@@ -40,13 +40,13 @@ https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/the-time-before-ai-v0.
 ./scripts/package-extension.sh
 ```
 
-Output: `dist/the-time-before-ai-v<version>.zip` (version from `extension/manifest.json`).
+Output: `dist/search-without-ai-v<version>.zip` (version from `extension/manifest.json`).
 
 ## Install
 
 ### From the downloaded ZIP
 
-1. Download [**the-time-before-ai-v0.1.7.zip**](dist/the-time-before-ai-v0.1.7.zip) and extract it to a folder on your computer.
+1. Download [**search-without-ai-v0.1.8.zip**](dist/search-without-ai-v0.1.8.zip) and extract it to a folder on your computer.
 2. Open Chrome → `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the **extracted** folder (not the `.zip` file).
@@ -55,14 +55,14 @@ Output: `dist/the-time-before-ai-v<version>.zip` (version from `extension/manife
 ### From a git clone
 
 ```bash
-git clone https://github.com/n0social/TheTimeBeforeAi.git
+git clone https://github.com/n0social/SearchbeforeAi.git
 ```
 
 Then **Load unpacked** → select the `extension/` directory in the clone.
 
 ### After updates
 
-On `chrome://extensions`, click **Reload** on **The Time Before AI**, then refresh open Google tabs.
+On `chrome://extensions`, click **Reload** on **Search Without AI**, then refresh open Google tabs.
 
 ## Settings
 
@@ -71,7 +71,7 @@ Click the extension icon in the toolbar:
 - **Enabled on Google Search** — master switch  
 - **Hide AI Overview**  
 - **Hide AI Mode tab**  
-- **Hide Gemini left sidebar**  
+- **Hide Google AI left sidebar**  
 
 Changes sync via Chrome (`chrome.storage.sync`) when you’re signed in. Reload result tabs if something looks stale.
 
@@ -122,5 +122,5 @@ License TBD. Extension source is in this repository.
 
 ## Links
 
-- Repository: https://github.com/n0social/TheTimeBeforeAi  
-- Open a bug or request: [GitHub Issues](https://github.com/n0social/TheTimeBeforeAi/issues)
+- Repository: https://github.com/n0social/SearchbeforeAi  
+- Open a bug or request: [GitHub Issues](https://github.com/n0social/SearchbeforeAi/issues)

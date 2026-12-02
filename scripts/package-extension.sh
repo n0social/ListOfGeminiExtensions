@@ -6,10 +6,10 @@ EXT_DIR="$ROOT/extension"
 DIST_DIR="$ROOT/dist"
 
 VERSION="$(node -pe "JSON.parse(require('fs').readFileSync('$EXT_DIR/manifest.json','utf8')).version")"
-OUT="$DIST_DIR/the-time-before-ai-v${VERSION}.zip"
+OUT="$DIST_DIR/search-without-ai-v${VERSION}.zip"
 
 mkdir -p "$DIST_DIR"
-rm -f "$DIST_DIR"/the-time-before-ai-v*.zip
+rm -f "$DIST_DIR"/search-without-ai-v*.zip
 
 (
   cd "$EXT_DIR"

@@ -1,6 +1,6 @@
 (() => {
-  const ROOT_CLASS = "search-before-ai";
-  const HIDDEN_ATTR = "data-search-before-ai-hidden";
+  const ROOT_CLASS = "search-without-ai";
+  const HIDDEN_ATTR = "data-search-without-ai-hidden";
   const AI_MODE_UDM = "50";
   const RESULTS_SELECTOR = "#center_col, #search, #rso";
 
@@ -12,7 +12,9 @@
   };
 
   const collectGeminiRails =
-    globalThis.SEARCH_BEFORE_AI_collectGeminiRails ?? (() => []);
+    globalThis.SEARCH_WITHOUT_AI_collectGeminiRails ??
+    globalThis.SEARCH_BEFORE_AI_collectGeminiRails ??
+    (() => []);
 
   /** @type {typeof DEFAULTS} */
   let settings = { ...DEFAULTS };
@@ -140,11 +142,11 @@
       const rails = collectGeminiRails();
       rails.forEach(storeHiddenDisplay);
       document.documentElement.classList.toggle(
-        "search-before-ai-rail-hidden",
+        "search-without-ai-rail-hidden",
         rails.length > 0,
       );
     } else {
-      document.documentElement.classList.remove("search-before-ai-rail-hidden");
+      document.documentElement.classList.remove("search-without-ai-rail-hidden");
     }
   }
 

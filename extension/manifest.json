@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "The Time Before AI",
-  "version": "0.1.7",
-  "description": "Hide AI Overviews, AI Mode, and Gemini on Google Search—classic web results only.",
+  "name": "Search Without AI",
+  "version": "0.1.8",
+  "description": "Hide AI Overviews, AI Mode, and the Google AI agent sidebar on Search—classic web results.",
   "permissions": ["storage"],
   "action": {
-    "default_title": "The Time Before AI",
+    "default_title": "Search Without AI",
     "default_popup": "popup/popup.html"
   },
   "icons": {

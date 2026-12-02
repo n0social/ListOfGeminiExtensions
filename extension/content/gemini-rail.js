@@ -4,9 +4,10 @@
  */
 (() => {
   const RESULTS_SELECTOR = "#center_col, #search, #rso, #searchform";
-  const GEMINI_HREF = /(?:gemini|bard)\.google|[?&]udm=50(?:&|$)/i;
+  const GEMINI_HREF =
+    /(?:gemini|bard)\.google|genai|aistudio|[?&]udm=50(?:&|$)|\/chat\b/i;
   const ARIA_GEMINI =
-    /\b(gemini|ai\s*mode)\b|new\s+chat|chat\s+history|start\s+chat/i;
+    /\b(gemini|ai\s*mode|ai\s*agent|google\s*ai)\b|new\s+chat|chat\s+history|start\s+chat|ask\s+gemini/i;
 
   const containsResults = (el) =>
     el?.matches?.(RESULTS_SELECTOR) ||
@@ -41,7 +42,8 @@
 
   function isSafeRailRoot(el) {
     if (!el || containsResults(el)) return false;
-    if (el.querySelector("a[href] h3, .g, .yuRUbf")) return false;
+    if (el.matches(RESULTS_SELECTOR)) return false;
+    if (el.querySelector("a[href] h3, .yuRUbf")) return false;
     return true;
   }
 
@@ -71,8 +73,8 @@
       }
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) continue;
-      if (rect.left > 88) continue;
-      if (rect.top > 200) continue;
+      if (rect.left > 96) continue;
+      if (rect.left > 48 && rect.top > 280) continue;
 
       const root = climbLeftDock(el);
       const r = root.getBoundingClientRect();
@@ -93,6 +95,25 @@
     return list.filter(
       (el) => !list.some((other) => other !== el && other.contains(el)),
     );
+  }
+
+  /** Fixed/sticky vertical strip on the left (AI agent dock). */
+  function findFixedLeftDocks() {
+    const roots = new Set();
+    const vh = window.innerHeight || 800;
+
+    for (const el of document.querySelectorAll("div, aside, nav, header")) {
+      if (containsResults(el)) continue;
+      const style = getComputedStyle(el);
+      if (style.position !== "fixed" && style.position !== "sticky") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 24 || rect.width > 240) continue;
+      if (rect.left > 72) continue;
+      if (rect.height < vh * 0.25) continue;
+      if (!isSafeRailRoot(el)) continue;
+      roots.add(el);
+    }
+    return [...roots];
   }
 
   function collectGeminiRails() {
@@ -132,6 +153,7 @@
       });
 
     findLeftRailsByGeometry().forEach((el) => roots.add(el));
+    findFixedLeftDocks().forEach((el) => roots.add(el));
 
     const list = [...roots];
     return list.filter(
@@ -139,5 +161,6 @@
     );
   }
 
+  globalThis.SEARCH_WITHOUT_AI_collectGeminiRails = collectGeminiRails;
   globalThis.SEARCH_BEFORE_AI_collectGeminiRails = collectGeminiRails;
 })();

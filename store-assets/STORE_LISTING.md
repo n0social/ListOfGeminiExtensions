@@ -8,7 +8,7 @@ Use this document when filling out the [Chrome Web Store Developer Dashboard](ht
 | ----- | ---- | --------- |
 | **Store icon (128×128)** | [`icons/chrome-store-icon-128.png`](icons/chrome-store-icon-128.png) | **Required** — “Store icon” upload |
 | **High-res master** | [`icons/icon-master-512.png`](icons/icon-master-512.png) | Marketing, future tiles |
-| **Package ZIP** | [`../dist/the-time-before-ai-v*.zip`](../dist/) | Upload under **Package** (or zip `extension/` after bumping version) |
+| **Package ZIP** | [`../dist/search-without-ai-v*.zip`](../dist/) | Upload under **Package** (or zip `extension/` after bumping version) |
 
 Extension toolbar icons (`16`, `48`, `128`) live in [`extension/icons/`](../extension/icons/) and ship inside the ZIP.
 
@@ -33,7 +33,7 @@ English (United States)
 ### Item name (max 45 characters)
 
 ```text
-The Time Before AI
+Search Without AI
 ```
 
 ### Summary / short description (max 132 characters)
@@ -47,7 +47,7 @@ Hide Google AI Overviews, AI Mode, and Gemini. Classic web search results—link
 ### Description (detailed)
 
 ```text
-The Time Before AI brings back a classic Google Search experience.
+Search Without AI brings back a classic Google Search experience.
 
 Tired of AI Overviews, the AI Mode tab, and the Gemini sidebar on every query? This extension hides those surfaces so you can get to real web results—the blue links—faster.
 

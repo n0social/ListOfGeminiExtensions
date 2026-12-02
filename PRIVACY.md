@@ -1,10 +1,10 @@
-# Privacy Policy — The Time Before AI
+# Privacy Policy — Search Without AI
 
 **Effective date:** November 25, 2026  
-**Extension:** The Time Before AI (Chrome extension, Manifest V3)  
-**Repository:** https://github.com/n0social/TheTimeBeforeAi
+**Extension:** Search Without AI (Chrome extension, Manifest V3)  
+**Repository:** https://github.com/n0social/SearchbeforeAi
 
-This policy describes how **The Time Before AI** (“the extension,” “we,” “our”) handles information when you use the extension. We built it so we **do not need your personal data** to make it work.
+This policy describes how **Search Without AI** (“the extension,” “we,” “our”) handles information when you use the extension. We built it so we **do not need your personal data** to make it work.
 
 ## Summary
 
@@ -16,7 +16,7 @@ This policy describes how **The Time Before AI** (“the extension,” “we,”
 
 ## Who this applies to
 
-Anyone who installs or uses The Time Before AI from source, a release package, or the Chrome Web Store (when published).
+Anyone who installs or uses Search Without AI from source, a release package, or the Chrome Web Store (when published).
 
 ## Information the extension processes
 
@@ -80,8 +80,8 @@ We may update this policy when the extension changes (new features, permissions,
 
 Questions or privacy requests:
 
-- **Issues:** https://github.com/n0social/TheTimeBeforeAi/issues  
-- **Repository:** https://github.com/n0social/TheTimeBeforeAi  
+- **Issues:** https://github.com/n0social/SearchbeforeAi/issues  
+- **Repository:** https://github.com/n0social/SearchbeforeAi  
 
 ---
 

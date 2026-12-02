@@ -1,10 +1,10 @@
-# Host permission explanation — The Time Before AI
+# Host permission explanation — Search Without AI
 
 Use this text in the **Chrome Web Store** “Permission justification” and “Single purpose” sections.
 
 ## Brief explanation (for reviewers and users)
 
-**The Time Before AI** only needs to run on **Google Search result pages**. It injects CSS and JavaScript on those pages to hide AI Overviews, the AI Mode tab, and the Gemini left rail. It does not request access to all websites, does not read your searches on our servers, and does not add network requests.
+**Search Without AI** only needs to run on **Google Search result pages**. It injects CSS and JavaScript on those pages to hide AI Overviews, the AI Mode tab, and the Gemini left rail. It does not request access to all websites, does not read your searches on our servers, and does not add network requests.
 
 ## What the manifest actually declares
 
