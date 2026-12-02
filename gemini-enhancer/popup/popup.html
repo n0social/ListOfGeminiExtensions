@@ -3,37 +3,34 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gemini Enhancer</title>
+    <title>Insearch Chat</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header>
-      <h1>Gemini Enhancer</h1>
-      <p class="tagline">Gemini on Chrome — gemini.google.com</p>
+      <h1>Insearch Chat</h1>
+      <p class="tagline">Gemini Enhancer Tool — search left, chat right</p>
     </header>
     <form id="settings">
       <label class="row main">
-        <span>Enabled on Gemini</span>
+        <span>Enable on Google Search</span>
         <input type="checkbox" name="enabled" checked />
       </label>
-      <label class="row">
-        <span>Wider chat column</span>
-        <input type="checkbox" name="wideChat" checked />
-      </label>
-      <label class="row">
-        <span>Readable message text</span>
-        <input type="checkbox" name="readableText" checked />
-      </label>
-      <label class="row">
-        <span>Focus layout</span>
-        <input type="checkbox" name="focusLayout" />
+      <label class="row range">
+        <span>Chat panel width <strong id="widthVal">380</strong>px</span>
+        <input
+          type="range"
+          name="panelWidth"
+          min="280"
+          max="480"
+          step="10"
+          value="380"
+        />
       </label>
     </form>
     <p class="hint">
-      Open or refresh <a href="https://gemini.google.com/" target="_blank" rel="noopener"
-        >gemini.google.com</a
-      >
-      after changing settings.
+      Works when Google shows the Gemini agent / “chat about this” rail. Reload the
+      results tab after toggling. Not made by Google.
     </p>
     <script src="popup.js"></script>
   </body>

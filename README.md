@@ -8,10 +8,10 @@ Use it when you want to remember what searching felt like before AI Overviews, t
 - **Permissions:** `storage` only (saved toggles); runs only on Google `/search` pages
 - **Privacy:** No analytics, no network calls — see [PRIVACY.md](PRIVACY.md)
 
-### Also in this repo: Gemini Enhancer
+### Also in this repo: Gemini Enhancer Tool — Insearch Chat
 
-Separate extension for **[Gemini on Chrome](https://gemini.google.com/)** (`gemini-enhancer/`).  
-Docs: [docs/GEMINI_ENHANCER.md](docs/GEMINI_ENHANCER.md) · Package: `./scripts/package-gemini-enhancer.sh` → `dist/gemini-enhancer-v*.zip`
+Extension **`gemini-enhancer/`** — on **Google Search**, moves Gemini’s “chat about this” panel to the **right** so results stay **left** (one combined page).  
+Docs: [docs/GEMINI_ENHANCER.md](docs/GEMINI_ENHANCER.md) · `./scripts/package-gemini-enhancer.sh` → `dist/gemini-enhancer-v*.zip`
 
 ## What it removes on Google
 

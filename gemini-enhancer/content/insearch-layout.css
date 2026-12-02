@@ -1,0 +1,51 @@
+/**
+ * Gemini Enhancer Tool — Insearch Chat
+ * Search stays left; Gemini dock pinned right (JS sets --insearch-chat-width).
+ */
+
+html.insearch-chat {
+  --insearch-chat-width: 380px;
+}
+
+html.insearch-chat body {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+
+html.insearch-chat #center_col,
+html.insearch-chat #rcnt,
+html.insearch-chat #search,
+html.insearch-chat #appbar,
+html.insearch-chat #searchform,
+html.insearch-chat header[role="banner"] {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  max-width: none !important;
+}
+
+html.insearch-chat [data-insearch-chat-dock="1"] {
+  position: fixed !important;
+  left: auto !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  height: 100vh !important;
+  width: var(--insearch-chat-width) !important;
+  max-width: min(42vw, 480px) !important;
+  min-width: 280px !important;
+  z-index: 5000 !important;
+  margin: 0 !important;
+  transform: none !important;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.12);
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+html.insearch-chat.insearch-chat-split body {
+  padding-right: var(--insearch-chat-width) !important;
+  box-sizing: border-box;
+}
+
+html.insearch-chat .gwi4t {
+  left: auto !important;
+  right: 0 !important;
+}

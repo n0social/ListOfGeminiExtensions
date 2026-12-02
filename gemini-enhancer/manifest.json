@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Gemini Enhancer",
-  "version": "0.1.0",
-  "description": "Quality-of-life upgrades for Gemini on Chrome—gemini.google.com in your browser.",
+  "name": "Gemini Enhancer Tool - Insearch Chat",
+  "version": "0.2.0",
+  "description": "On Google Search, keep results on the left and move Gemini \"chat about this\" to a right-side panel—one combined page.",
   "permissions": ["storage"],
   "action": {
-    "default_title": "Gemini Enhancer",
+    "default_title": "Insearch Chat",
     "default_popup": "popup/popup.html"
   },
   "icons": {
@@ -15,10 +15,29 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://gemini.google.com/*"],
-      "css": ["content/enhance.css"],
-      "js": ["content/enhance.js"],
-      "run_at": "document_idle"
+      "matches": [
+        "*://www.google.com/search*",
+        "*://google.com/search*",
+        "*://www.google.co.uk/search*",
+        "*://www.google.ca/search*",
+        "*://www.google.com.au/search*",
+        "*://www.google.de/search*",
+        "*://www.google.fr/search*",
+        "*://www.google.es/search*",
+        "*://www.google.it/search*",
+        "*://www.google.co.in/search*",
+        "*://www.google.co.jp/search*",
+        "*://www.google.com.br/search*",
+        "*://www.google.com.mx/search*",
+        "*://www.google.nl/search*",
+        "*://www.google.ie/search*",
+        "*://www.google.co.nz/search*",
+        "*://www.google.com.sg/search*"
+      ],
+      "css": ["content/insearch-layout.css"],
+      "js": ["content/gemini-dock.js", "content/insearch-layout.js"],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ]
 }

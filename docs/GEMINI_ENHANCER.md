@@ -1,38 +1,44 @@
-# Gemini Enhancer — product notes
+# Gemini Enhancer Tool series
 
-## Platform
+Sky’s enhancer line for **Gemini on Chrome**. Each tool is a focused Chrome extension; this repo holds them alongside **AiRemover**.
 
-**Gemini on Chrome** (for this project) means the signed-in Gemini **web app** at:
+## Tool 1 — Insearch Chat (`gemini-enhancer/`)
 
-- [https://gemini.google.com/](https://gemini.google.com/)
+**Name (store):** `Gemini Enhancer Tool - Insearch Chat`  
+**Toolbar:** Insearch Chat
 
-The extension uses MV3 `content_scripts` on that origin only. It does **not** target:
+### Problem
 
-- Google Search AI Overview / AI Mode (see **AiRemover** in `extension/`)
-- Chrome’s native Gemini entry points (side panel / omnibox integrations baked into the browser)
+Google Search often puts **Gemini / “chat about this section”** in a **left rail**, which squeezes results and splits attention.
 
-If your plan with Gemini included other surfaces, note them here and we’ll extend `manifest.json` `matches` deliberately.
+### Solution
 
-## Repo layout
+| Zone | Layout |
+| ---- | ------ |
+| **Left** | Search bar, filters, organic results (`#center_col`, `#rso`, …) |
+| **Right** | Gemini chat dock (same DOM Google injected—repositioned, not replaced) |
 
-| Path | Purpose |
-| ---- | ------- |
-| `gemini-enhancer/` | This extension (manifest, content scripts, popup) |
-| `extension/` | AiRemover (Search without Ai) |
+### Platform
 
-## Roadmap (fill from your Gemini chat)
+- **In scope:** Google Search `/search` URLs (same regional list as AiRemover in `manifest.json`).
+- **Out of scope:** `gemini.google.com` standalone app (future tool could target that), Chrome built-in Gemini UI.
 
-Paste or bullet the features you agreed on with Gemini; we’ll turn them into toggles + content-script behavior.
+### Implementation
 
-- [ ] _Your feature 1_
-- [ ] _Your feature 2_
-- [ ] Prompt snippets / templates (`storage`)
-- [ ] Keyboard shortcuts
-- [ ] Export / copy thread
-- [ ] Custom themes
+- `content/gemini-dock.js` — find the Gemini rail (`.gwi4t`, geometry, aria labels).
+- `content/insearch-layout.js` — pin dock right, reclaim left column, observe DOM mutations.
+- `content/insearch-layout.css` — `--insearch-chat-width`, fixed right panel.
 
-## Developer notes
+### Compatibility
 
-- Settings live in `chrome.storage.sync` (see `popup/popup.js`, `content/enhance.js`).
-- CSS classes on `<html>`: `gemini-enhancer`, `gemini-enhancer-wide`, `gemini-enhancer-readable`, `gemini-enhancer-focus`.
-- After DOM changes on gemini.google.com, update `content/enhance.css` selectors and reload the extension.
+| Extension | Interaction |
+| --------- | ----------- |
+| **AiRemover** | Turn **off** “Hide Google AI left sidebar” or disable AiRemover on Search while using Insearch Chat. |
+| **Both enabled + hide rail** | Insearch has nothing to move. |
+
+### Roadmap (later tools in the series)
+
+- _Tool 2 — TBD (e.g. gemini.google.com shortcuts)_  
+- Prompt snippets, export, keyboard shortcuts on Search or Gemini app
+
+Paste any further spec from your Gemini conversation into this file as bullets.

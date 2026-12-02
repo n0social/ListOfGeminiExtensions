@@ -1,25 +1,21 @@
-# Gemini Enhancer
+# Gemini Enhancer Tool — Insearch Chat
 
-Chrome extension that adds **quality-of-life upgrades** for **[Gemini on Chrome](https://gemini.google.com/)** (the `gemini.google.com` web app—not Google’s built-in omnibox Gemini, which extensions cannot modify).
+**Tool 1** in the Gemini Enhancer series (more tools can ship as separate extensions or packages later).
 
-## MVP (v0.1.0)
+## What it does
 
-| Toggle | Effect |
-| ------ | ------ |
-| **Enabled** | Master switch |
-| **Wider chat column** | Expands the main conversation column |
-| **Readable message text** | Slightly larger type and line height in messages |
-| **Focus layout** | Subtle layout tweaks to keep attention on the thread |
+On **Google Search result pages**, when Google shows the Gemini agent / **“chat about this”** experience (usually a left-side rail today), **Insearch Chat**:
 
-Gemini’s UI changes often; selectors may need updates. See [docs/GEMINI_ENHANCER.md](../docs/GEMINI_ENHANCER.md) for roadmap and how to add features from your Gemini spec.
+1. Keeps **organic search and the query UI on the left** (removes the cramped left offset Google uses for the dock).
+2. **Moves the Gemini chat panel to the right** as a fixed column.
+3. Gives you **one page**: search + chat side by side.
 
-## Install (unpacked)
+It does **not** remove AI (that’s [AiRemover](../extension/)). Do not enable **Hide Google AI left sidebar** in AiRemover if you use Insearch Chat.
 
-```bash
-git clone https://github.com/n0social/SearchbeforeAi.git
-```
+## Requirements
 
-Chrome → `chrome://extensions` → **Developer mode** → **Load unpacked** → choose the `gemini-enhancer/` folder.
+- Signed into Google with an account/layout that shows the **Gemini agent rail** on Search.
+- Chrome → load unpacked → this `gemini-enhancer/` folder.
 
 ## Package
 
@@ -27,4 +23,8 @@ Chrome → `chrome://extensions` → **Developer mode** → **Load unpacked** �
 ./scripts/package-gemini-enhancer.sh
 ```
 
-Output: `dist/gemini-enhancer-v<version>.zip`
+→ `dist/gemini-enhancer-v*.zip`
+
+## Docs
+
+[docs/GEMINI_ENHANCER.md](../docs/GEMINI_ENHANCER.md)
