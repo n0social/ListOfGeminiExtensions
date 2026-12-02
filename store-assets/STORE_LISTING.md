@@ -14,13 +14,15 @@ Extension toolbar icons (`16`, `48`, `128`) live in [`extension/icons/`](../exte
 
 ### Icon concept
 
-**Caveman + magnifying glass** — “search from the time before AI.” We intentionally do **not** use Google’s logo or colors (trademark).
+**Modern magnifying glass + classic result lines** — classic web search without the AI chrome. Navy–teal gradient squircle, coral accent badge (not Google colors or logos).
 
-Pixel art is generated from the master illustration: **40×40** logical pixels, fixed retro palette, dark outlines, nearest-neighbor upscale. Regenerate:
+Regenerate toolbar + store sizes from the master:
 
 ```bash
-python3 store-assets/scripts/to-pixel-art.py --grid 40
+python3 store-assets/scripts/export-icons.py
 ```
+
+Legacy pixel-art pipeline (optional): `store-assets/scripts/to-pixel-art.py`
 
 ---
 
