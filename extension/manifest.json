@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Search Without AI",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Hide AI Overviews, AI Mode, and the Google AI agent sidebar on Search—classic web results.",
   "permissions": ["storage"],
   "action": {

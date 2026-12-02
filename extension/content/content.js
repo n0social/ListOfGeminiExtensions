@@ -91,13 +91,26 @@
     }
   }
 
+  function restoreHiddenEl(el) {
+    el.style.display = el.getAttribute(HIDDEN_ATTR) ?? "";
+    el.removeAttribute(HIDDEN_ATTR);
+    el.removeAttribute("data-search-without-ai-dock");
+    el.style.removeProperty("width");
+    el.style.removeProperty("min-width");
+    el.style.removeProperty("overflow");
+    el.style.removeProperty("pointer-events");
+  }
+
   function restoreIfContainsResults() {
     document.querySelectorAll(`[${HIDDEN_ATTR}]`).forEach((el) => {
       if (hidesOrganicResults(el) || el.querySelector("a[href] h3")) {
-        el.style.display = el.getAttribute(HIDDEN_ATTR) ?? "";
-        el.removeAttribute(HIDDEN_ATTR);
+        restoreHiddenEl(el);
       }
     });
+  }
+
+  function restoreHiddenDocks() {
+    document.querySelectorAll('[data-search-without-ai-dock="1"]').forEach(restoreHiddenEl);
   }
 
   function findAiOverviewBlock(mainBody) {
@@ -183,6 +196,7 @@
         rails.length > 0,
       );
     } else {
+      restoreHiddenDocks();
       document.documentElement.classList.remove("search-without-ai-rail-hidden");
     }
   }
@@ -240,15 +254,7 @@
     });
     applyRootClass();
     if (!settings.enabled) {
-      document.querySelectorAll(`[${HIDDEN_ATTR}]`).forEach((el) => {
-        el.style.display = el.getAttribute(HIDDEN_ATTR) ?? "";
-        el.removeAttribute(HIDDEN_ATTR);
-        el.removeAttribute("data-search-without-ai-dock");
-        el.style.removeProperty("width");
-        el.style.removeProperty("min-width");
-        el.style.removeProperty("overflow");
-        el.style.removeProperty("pointer-events");
-      });
+      document.querySelectorAll(`[${HIDDEN_ATTR}]`).forEach(restoreHiddenEl);
       document.documentElement.classList.remove("search-without-ai-rail-hidden");
     } else {
       scheduleCleanup();

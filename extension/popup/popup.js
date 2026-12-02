@@ -13,6 +13,7 @@ function readForm() {
     enabled: data.get("enabled") === "on",
     hideAiOverview: data.get("hideAiOverview") === "on",
     hideAiModeTab: data.get("hideAiModeTab") === "on",
+    hideGeminiRail: data.get("hideGeminiRail") === "on",
   };
 }
 
