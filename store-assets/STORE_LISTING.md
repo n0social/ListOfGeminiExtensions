@@ -17,13 +17,12 @@ Extension toolbar icons (`16`, `48`, `128`) live in [`extension/icons/`](../exte
 
 **Modern magnifying glass + classic result lines** — classic web search without the AI chrome. Navy–teal gradient squircle, coral accent badge (not Google colors or logos).
 
-Regenerate toolbar + store sizes from the master:
+Regenerate all icon sizes:
 
 ```bash
+python3 store-assets/scripts/generate-icon.py
 python3 store-assets/scripts/export-icons.py
 ```
-
-Legacy pixel-art pipeline (optional): `store-assets/scripts/to-pixel-art.py`
 
 ---
 
