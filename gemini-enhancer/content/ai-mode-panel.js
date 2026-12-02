@@ -190,7 +190,12 @@
     const fallback = globalThis.INSEARCH_collectGeminiDocks?.() || [];
     fallback.forEach((r) => roots.add(r));
 
-    return dedupeOutermost(roots);
+    const filtered = [...roots].filter(
+      (el) =>
+        !el.matches?.('a, button, [role="tab"], [role="listitem"]') &&
+        el.getBoundingClientRect().height >= 120,
+    );
+    return dedupeOutermost(new Set(filtered));
   }
 
   globalThis.INSEARCH_collectAiModePanels = collectAiModePanels;
