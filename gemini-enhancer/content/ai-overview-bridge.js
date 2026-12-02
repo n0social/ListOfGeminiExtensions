@@ -5,7 +5,6 @@
 (() => {
   const HOST_ID = "insearch-ai-frame-host";
   const FRAME_ID = "insearch-ai-frame";
-  const DOCK_MARK = "data-insearch-chat-dock";
   const UDM = "50";
   const ASK_ANYTHING =
     /ask\s+anything|ask\s+a\s+follow|search\s+more|chat\s+more|send\s+(\u2713|message)|show\s+more/i;
@@ -13,7 +12,7 @@
   const DEFAULTS = {
     enabled: true,
     splitAiMode: true,
-    panelWidth: 420,
+    panelWidth: 520,
   };
 
   /** @type {typeof DEFAULTS} */
@@ -74,11 +73,8 @@
     return ASK_ANYTHING.test(label);
   }
 
-  function applySplitChrome() {
-    const w = Math.min(520, Math.max(320, settings.panelWidth || 420));
-    document.documentElement.style.setProperty("--insearch-chat-width", `${w}px`);
-    document.documentElement.classList.add("insearch-chat", "insearch-chat-split", "insearch-chat-aimode");
-    document.body.style.setProperty("padding-right", `${w}px`, "important");
+  function afterPanelOpen() {
+    globalThis.INSEARCH_syncLayout?.();
   }
 
   function ensureHost() {
@@ -86,15 +82,10 @@
     if (!host) {
       host = document.createElement("div");
       host.id = HOST_ID;
-      host.setAttribute(DOCK_MARK, "1");
       host.setAttribute("aria-label", "Google AI Mode");
       const frame = document.createElement("iframe");
       frame.id = FRAME_ID;
       frame.title = "Google AI Mode";
-      frame.setAttribute(
-        "sandbox",
-        "allow-same-origin allow-scripts allow-forms allow-popups allow-modals",
-      );
       host.appendChild(frame);
       document.body.appendChild(host);
     }
@@ -105,12 +96,12 @@
     if (!settings.enabled || !settings.splitAiMode) return false;
     const target = url || buildAiModeUrl(getQuery());
     ensureHost();
-    applySplitChrome();
     const frame = document.getElementById(FRAME_ID);
     if (frame && frame.src !== target) {
       frame.src = target;
     }
     globalThis.__INSEARCH_aiPanelOpen = { url: target, at: Date.now() };
+    afterPanelOpen();
     return true;
   }
 
@@ -145,11 +136,31 @@
       }
     }
 
-    if (looksLikeAskAnythingControl(el) || isAiOverviewContext(el)) {
-      if (openAiModeInRightPanel(buildAiModeUrl(getQuery()))) {
+    const isSend =
+      looksLikeAskAnythingControl(el) ||
+      el.closest?.('button[type="submit"], [data-ved][aria-label*="Send" i]');
+    if (isSend && isAiOverviewContext(el)) {
+      const box = el.closest('[data-async-type="folsrch"]');
+      const typed =
+        box?.querySelector("textarea, input[type='text']")?.value?.trim() || getQuery();
+      if (openAiModeInRightPanel(buildAiModeUrl(typed))) {
         event.preventDefault();
         event.stopPropagation();
+        event.stopImmediatePropagation();
       }
+    }
+  }
+
+  function onEnterInOverview(event) {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    if (!settings.enabled || !settings.splitAiMode) return;
+    const t = event.target;
+    if (!t?.matches?.("textarea, input")) return;
+    if (!isAiOverviewContext(t)) return;
+    const q = t.value?.trim() || getQuery();
+    if (openAiModeInRightPanel(buildAiModeUrl(q))) {
+      event.preventDefault();
+      event.stopPropagation();
     }
   }
 
@@ -176,6 +187,7 @@
   function bind() {
     document.addEventListener("pointerup", onPointerUp, true);
     document.addEventListener("click", onPointerUp, true);
+    document.addEventListener("keydown", onEnterInOverview, true);
     if (globalThis.navigation?.addEventListener) {
       globalThis.navigation.addEventListener("navigate", onNavigate);
     }

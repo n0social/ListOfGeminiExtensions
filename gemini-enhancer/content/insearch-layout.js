@@ -1,12 +1,13 @@
 (() => {
   const ROOT = "insearch-chat";
-  const DOCK_MARK = "data-insearch-chat-dock";
-  const DOCKED_IDS = new WeakSet();
+  const HIDDEN_NATIVE = "data-insearch-hidden-native";
+  const FRAME_HOST = "insearch-ai-frame-host";
 
   const DEFAULTS = {
     enabled: true,
-    panelWidth: 420,
+    panelWidth: 520,
     splitAiMode: true,
+    hideOverviewWhenSplit: true,
     bridgeLinks: true,
     routeImagesToSearch: true,
     routeExternalAsSearch: true,
@@ -14,64 +15,44 @@
 
   const collectDocks =
     globalThis.INSEARCH_collectAiModePanels ?? globalThis.INSEARCH_collectGeminiDocks ?? (() => []);
-  const isAiModeUrl = globalThis.INSEARCH_isAiModeUrl ?? (() => false);
 
   /** @type {typeof DEFAULTS} */
   let settings = { ...DEFAULTS };
 
+  function panelWidthPx() {
+    return Math.min(720, Math.max(400, settings.panelWidth || 520));
+  }
+
   function applyRootVars() {
-    const w = Math.min(480, Math.max(280, settings.panelWidth || 380));
-    document.documentElement.style.setProperty("--insearch-chat-width", `${w}px`);
-    document.documentElement.classList.toggle(`${ROOT}-split`, settings.enabled);
+    document.documentElement.style.setProperty("--insearch-chat-width", `${panelWidthPx()}px`);
   }
 
-  function clearDock(el) {
-    if (!el.hasAttribute(DOCK_MARK)) return;
-    el.removeAttribute(DOCK_MARK);
-    [
-      "position",
-      "left",
-      "right",
-      "top",
-      "bottom",
-      "height",
-      "width",
-      "max-width",
-      "min-width",
-      "z-index",
-      "margin",
-      "transform",
-      "box-shadow",
-    ].forEach((p) => el.style.removeProperty(p));
-  }
-
-  function pinDockRight(el) {
-    if (!el || DOCKED_IDS.has(el)) return;
-    el.setAttribute(DOCK_MARK, "1");
-    DOCKED_IDS.add(el);
-    el.style.setProperty("pointer-events", "auto", "important");
-  }
-
-  function revealOrganicResults() {
-    const rso = document.querySelector("#rso");
-    if (!rso) return false;
-    const chain = [rso, rso.closest("#center_col"), document.querySelector("#center_col")].filter(
-      Boolean,
-    );
-    for (const el of chain) {
-      if (el instanceof HTMLElement) {
-        el.style.removeProperty("display");
-        el.style.removeProperty("visibility");
-        el.style.removeProperty("opacity");
-      }
+  function hideNativeAiChrome() {
+    if (!settings.splitAiMode) return;
+    for (const el of collectDocks()) {
+      if (el.id === FRAME_HOST) continue;
+      el.setAttribute(HIDDEN_NATIVE, "1");
+      el.style.setProperty("display", "none", "important");
     }
-    return true;
+    document.querySelectorAll(".gwi4t, [class*='gwi4']").forEach((el) => {
+      if (el.closest("#rso")) return;
+      if (el.id === FRAME_HOST) return;
+      el.setAttribute(HIDDEN_NATIVE, "1");
+      el.style.setProperty("display", "none", "important");
+    });
+  }
+
+  function restoreNativeAiChrome() {
+    document.querySelectorAll(`[${HIDDEN_NATIVE}]`).forEach((el) => {
+      el.removeAttribute(HIDDEN_NATIVE);
+      el.style.removeProperty("display");
+    });
   }
 
   function reclaimSearchColumn() {
     document.body.style.setProperty("padding-left", "0", "important");
     document.body.style.setProperty("margin-left", "0", "important");
-    const selectors = [
+    for (const sel of [
       "#center_col",
       "#rcnt",
       "#search",
@@ -79,8 +60,7 @@
       "#searchform",
       "header[role='banner']",
       "#gb",
-    ];
-    for (const sel of selectors) {
+    ]) {
       const node = document.querySelector(sel);
       if (!node) continue;
       node.style.setProperty("margin-left", "0", "important");
@@ -88,12 +68,25 @@
     }
   }
 
-  function restoreAll() {
-    document.querySelectorAll(`[${DOCK_MARK}]`).forEach(clearDock);
-    document.body.style.removeProperty("padding-right");
-    reclaimSearchColumn();
-    document.documentElement.classList.remove(ROOT, `${ROOT}-split`);
-    document.documentElement.style.removeProperty("--insearch-chat-width");
+  function iframeIsOpen() {
+    return Boolean(document.getElementById(FRAME_HOST));
+  }
+
+  function syncSplitClasses() {
+    const open = iframeIsOpen() && settings.enabled && settings.splitAiMode;
+    document.documentElement.classList.toggle(ROOT, settings.enabled);
+    document.documentElement.classList.toggle(`${ROOT}-split`, open);
+    document.documentElement.classList.toggle(`${ROOT}-iframe-open`, open);
+    if (open) {
+      applyRootVars();
+      reclaimSearchColumn();
+      hideNativeAiChrome();
+      document.body.style.setProperty("padding-right", `${panelWidthPx()}px`, "important");
+    } else {
+      document.body.style.removeProperty("padding-right");
+      restoreNativeAiChrome();
+      document.documentElement.classList.remove(`${ROOT}-iframe-open`, `${ROOT}-split`);
+    }
   }
 
   function isDebug() {
@@ -104,7 +97,7 @@
     }
   }
 
-  function paintDebug(docks) {
+  function paintDebug() {
     if (!isDebug()) return;
     let bar = document.getElementById("insearch-debug-bar");
     if (!bar) {
@@ -114,68 +107,37 @@
         "position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0f172a;color:#a7f3d0;font:11px/1.4 ui-monospace,monospace;padding:10px;max-height:42vh;overflow:auto;border-top:2px solid #34d399;white-space:pre-wrap;";
       document.documentElement.appendChild(bar);
     }
-    const dock = document.querySelector(`[${DOCK_MARK}]`);
-    const rect = dock?.getBoundingClientRect();
+    const host = document.getElementById(FRAME_HOST);
+    const rect = host?.getBoundingClientRect();
     const snapshot = {
       ts: Date.now(),
-      docksFound: docks.length,
-      dockIds: docks.map((d) => d.id || d.className?.slice?.(0, 40) || d.tagName),
+      iframeOpen: Boolean(host),
+      panelWidth: panelWidthPx(),
+      nativeHidden: document.querySelectorAll(`[${HIDDEN_NATIVE}]`).length,
       htmlClass: document.documentElement.className,
-      bodyPaddingRight: getComputedStyle(document.body).paddingRight,
-      dockMark: Boolean(dock?.hasAttribute(DOCK_MARK)),
-      dockRect: rect
-        ? {
-            left: Math.round(rect.left),
-            right: Math.round(rect.right),
-            width: Math.round(rect.width),
-          }
+      hostRect: rect
+        ? { left: Math.round(rect.left), right: Math.round(rect.right), w: Math.round(rect.width) }
         : null,
-      viewportW: window.innerWidth,
-      bridgeHits: globalThis.__INSEARCH_bridgeHits ?? 0,
-      aiModeUrl: isAiModeUrl(),
-      organicVisible: Boolean(document.querySelector("#rso h3")),
+      overviewVisible: Boolean(
+        document.querySelector('[data-async-type="folsrch"]:not([hidden])'),
+      ),
       settings,
     };
-    bar.textContent = `Insearch debug — add ?insearch_debug=1\n${JSON.stringify(snapshot, null, 2)}`;
+    bar.textContent = `Insearch debug\n${JSON.stringify(snapshot, null, 2)}`;
     globalThis.INSEARCH_debugSnapshot = () => snapshot;
   }
 
   function applyLayout() {
     if (!settings.enabled) {
-      restoreAll();
-      paintDebug([]);
-      return;
-    }
-
-    document.documentElement.classList.add(ROOT);
-    applyRootVars();
-    reclaimSearchColumn();
-    if (isAiModeUrl()) {
-      revealOrganicResults();
-      document.documentElement.classList.add(`${ROOT}-aimode`);
-    } else {
-      document.documentElement.classList.remove(`${ROOT}-aimode`);
-    }
-
-    const docks = collectDocks();
-    if (docks.length === 0) {
-      document.querySelectorAll(`[${DOCK_MARK}]`).forEach(clearDock);
-      document.documentElement.classList.remove(`${ROOT}-split`);
+      restoreNativeAiChrome();
       document.body.style.removeProperty("padding-right");
-      paintDebug(docks);
+      document.documentElement.classList.remove(ROOT, `${ROOT}-split`, `${ROOT}-iframe-open`);
+      paintDebug();
       return;
     }
-
-    document.documentElement.classList.add(`${ROOT}-split`);
-    for (const dock of docks) {
-      pinDockRight(dock);
-    }
-
-    document.querySelectorAll(`[${DOCK_MARK}]`).forEach((el) => {
-      if (!docks.includes(el)) clearDock(el);
-    });
-
-    paintDebug(docks);
+    applyRootVars();
+    syncSplitClasses();
+    paintDebug();
   }
 
   let scheduled = false;
@@ -193,15 +155,15 @@
     }
   }
 
+  globalThis.INSEARCH_syncLayout = applyLayout;
+
   function loadSettings() {
-    document.documentElement.classList.toggle(ROOT, settings.enabled);
     if (!chrome.storage?.sync) {
       applyLayout();
       new MutationObserver(schedule).observe(document.documentElement, {
         childList: true,
         subtree: true,
       });
-      schedule();
       return;
     }
     chrome.storage.sync.get(DEFAULTS, (stored) => {
@@ -212,15 +174,14 @@
       });
       schedule();
     });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "sync") return;
+      Object.keys(DEFAULTS).forEach((key) => {
+        if (changes[key]) settings[key] = changes[key].newValue;
+      });
+      schedule();
+    });
   }
 
   loadSettings();
-
-  chrome.storage?.onChanged?.addListener((changes, area) => {
-    if (area !== "sync") return;
-    Object.keys(DEFAULTS).forEach((key) => {
-      if (changes[key]) settings[key] = changes[key].newValue;
-    });
-    schedule();
-  });
 })();

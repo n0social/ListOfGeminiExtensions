@@ -1,6 +1,6 @@
 const DEFAULTS = {
   enabled: true,
-  panelWidth: 420,
+  panelWidth: 520,
   splitAiMode: true,
   bridgeLinks: true,
   routeImagesToSearch: true,
