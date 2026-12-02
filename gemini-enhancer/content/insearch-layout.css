@@ -4,12 +4,29 @@
  */
 
 html.insearch-chat {
-  --insearch-chat-width: 380px;
+  --insearch-chat-width: 400px;
 }
 
 html.insearch-chat body {
   padding-left: 0 !important;
   margin-left: 0 !important;
+}
+
+html.insearch-chat #rcnt {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+html.insearch-chat.insearch-chat-split #center_col {
+  width: 100% !important;
+}
+
+html.insearch-chat.insearch-chat-aimode #rso,
+html.insearch-chat.insearch-chat-aimode #center_col {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 html.insearch-chat #center_col,

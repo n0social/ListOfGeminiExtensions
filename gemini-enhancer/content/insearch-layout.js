@@ -11,7 +11,9 @@
     routeExternalAsSearch: true,
   };
 
-  const collectDocks = globalThis.INSEARCH_collectGeminiDocks ?? (() => []);
+  const collectDocks =
+    globalThis.INSEARCH_collectAiModePanels ?? globalThis.INSEARCH_collectGeminiDocks ?? (() => []);
+  const isAiModeUrl = globalThis.INSEARCH_isAiModeUrl ?? (() => false);
 
   /** @type {typeof DEFAULTS} */
   let settings = { ...DEFAULTS };
@@ -47,6 +49,22 @@
     el.setAttribute(DOCK_MARK, "1");
     DOCKED_IDS.add(el);
     el.style.setProperty("pointer-events", "auto", "important");
+  }
+
+  function revealOrganicResults() {
+    const rso = document.querySelector("#rso");
+    if (!rso) return false;
+    const chain = [rso, rso.closest("#center_col"), document.querySelector("#center_col")].filter(
+      Boolean,
+    );
+    for (const el of chain) {
+      if (el instanceof HTMLElement) {
+        el.style.removeProperty("display");
+        el.style.removeProperty("visibility");
+        el.style.removeProperty("opacity");
+      }
+    }
+    return true;
   }
 
   function reclaimSearchColumn() {
@@ -113,6 +131,8 @@
         : null,
       viewportW: window.innerWidth,
       bridgeHits: globalThis.__INSEARCH_bridgeHits ?? 0,
+      aiModeUrl: isAiModeUrl(),
+      organicVisible: Boolean(document.querySelector("#rso h3")),
       settings,
     };
     bar.textContent = `Insearch debug — add ?insearch_debug=1\n${JSON.stringify(snapshot, null, 2)}`;
@@ -129,6 +149,12 @@
     document.documentElement.classList.add(ROOT);
     applyRootVars();
     reclaimSearchColumn();
+    if (isAiModeUrl()) {
+      revealOrganicResults();
+      document.documentElement.classList.add(`${ROOT}-aimode`);
+    } else {
+      document.documentElement.classList.remove(`${ROOT}-aimode`);
+    }
 
     const docks = collectDocks();
     if (docks.length === 0) {

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Gemini Enhancer Tool - Insearch Chat",
-  "version": "0.3.0",
-  "description": "Search left, Gemini chat right—and route dock links through Search (web, Images, sources) instead of extra Gemini screens.",
+  "version": "0.4.0",
+  "description": "On Google Search, move AI Mode to a right-side panel and keep web results on the left.",
   "permissions": ["storage"],
   "action": {
     "default_title": "Insearch Chat",
@@ -35,7 +35,12 @@
         "*://www.google.com.sg/search*"
       ],
       "css": ["content/insearch-layout.css"],
-      "js": ["content/gemini-dock.js", "content/insearch-layout.js", "content/link-bridge.js"],
+      "js": [
+        "content/gemini-dock.js",
+        "content/ai-mode-panel.js",
+        "content/insearch-layout.js",
+        "content/link-bridge.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
     }

@@ -32,6 +32,7 @@ async function injectScripts(page) {
   await page.addScriptTag({ content: chromeMock });
   for (const file of [
     "content/gemini-dock.js",
+    "content/ai-mode-panel.js",
     "content/insearch-layout.js",
     "content/link-bridge.js",
   ]) {

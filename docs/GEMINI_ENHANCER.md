@@ -9,14 +9,14 @@ Sky’s enhancer line for **Gemini on Chrome**. Each tool is a focused Chrome ex
 
 ### Problem
 
-Google Search often puts **Gemini / “chat about this section”** in a **left rail**, which squeezes results and splits attention.
+Google Search often puts **AI Mode** (`udm=50`) and the **Gemini / agent rail** on the **left**, which squeezes results and splits attention.
 
 ### Solution
 
 | Zone | Layout |
 | ---- | ------ |
 | **Left** | Search bar, filters, organic results (`#center_col`, `#rso`, …) |
-| **Right** | Gemini chat dock (same DOM Google injected—repositioned, not replaced) |
+| **Right** | **AI Mode** panel / Gemini agent (same DOM—repositioned, not replaced) |
 
 ### Platform
 
