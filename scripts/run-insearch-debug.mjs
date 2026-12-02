@@ -150,7 +150,7 @@ async function main() {
       report.failures.push("nav-split: SERP iframe has no search URL");
     }
   const vw = await page.viewportSize();
-    const expectW = vw ? Math.round(vw.width * 0.6) : 0;
+    const expectW = vw ? Math.round(vw.width * 0.6) : 0; // 60vw
     if (expectW && Math.abs((serpHost.hostWidth || 0) - expectW) > 80) {
       report.failures.push(
         `nav-split: SERP host width ${serpHost.hostWidth} not near 60% (~${expectW})`,

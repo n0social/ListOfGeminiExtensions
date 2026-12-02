@@ -1,11 +1,10 @@
 /**
- * Insearch Chat — injected on the top Search frame only (manifest all_frames: false).
- * Must not run inside #insearch-ai-frame or Google AI Mode loses its layout/CSS.
+ * Insearch Chat — top Search frame only (manifest all_frames: false for layout).
  */
 
 html.insearch-chat {
-  --insearch-search-width: 60%;
-  --insearch-ai-width: 40%;
+  --insearch-search-width: 60vw;
+  --insearch-ai-width: 40vw;
 }
 
 html.insearch-chat body {
@@ -24,7 +23,6 @@ html.insearch-chat header[role="banner"] {
   max-width: none !important;
 }
 
-/* Legacy right iframe: web column ≈ search share, AI host on the right */
 html.insearch-chat.insearch-chat-split body {
   padding-right: var(--insearch-ai-width) !important;
   box-sizing: border-box;
@@ -56,7 +54,7 @@ html.insearch-chat-iframe-open [id^="folsrch"] {
   top: 0 !important;
   bottom: 0 !important;
   width: var(--insearch-ai-width) !important;
-  min-width: min(40vw, 320px) !important;
+  min-width: 28vw !important;
   max-width: 55vw !important;
   height: 100vh !important;
   height: 100dvh !important;
@@ -78,30 +76,40 @@ html.insearch-chat-iframe-open [id^="folsrch"] {
   background: #202124;
 }
 
-/* Navigate split: SERP left (≈60%), AI Mode document uses remaining width on the right */
-html.insearch-chat-nav-split body {
-  padding-left: var(--insearch-search-width) !important;
-  box-sizing: border-box;
-}
-
-#insearch-serp-frame-host {
+/* Navigate split: SERP fixed left; AI Mode document offset to the right (no body padding) */
+html.insearch-chat-nav-split #insearch-serp-frame-host {
   position: fixed !important;
   left: 0 !important;
   right: auto !important;
   top: 0 !important;
   bottom: 0 !important;
   width: var(--insearch-search-width) !important;
-  min-width: min(45vw, 280px) !important;
-  max-width: 75vw !important;
+  max-width: var(--insearch-search-width) !important;
+  min-width: 0 !important;
   height: 100vh !important;
   height: 100dvh !important;
-  z-index: 8500 !important;
+  z-index: 2 !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
   background: #fff;
   border-right: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 6px 0 16px rgba(0, 0, 0, 0.1);
+}
+
+html.insearch-chat-nav-split #rcnt,
+html.insearch-chat-nav-split #cnt,
+html.insearch-chat-nav-split #center_col {
+  margin-left: var(--insearch-search-width) !important;
+  width: var(--insearch-ai-width) !important;
+  max-width: var(--insearch-ai-width) !important;
+  box-sizing: border-box !important;
+}
+
+html.insearch-chat-nav-split .gwi4t,
+html.insearch-chat-nav-split [class*="gwi4"] {
+  margin-left: var(--insearch-search-width) !important;
+  max-width: var(--insearch-ai-width) !important;
 }
 
 #insearch-serp-frame {

@@ -37,6 +37,7 @@
   function buildSerpUrl(query) {
     const u = new URL("/search", location.origin);
     u.searchParams.set("q", query || " ");
+    u.searchParams.set("insearch_serp_embed", "1");
     u.searchParams.delete("udm");
     u.searchParams.delete(SPLIT_PARAM);
     copyLocaleParams(pageUrl(), u);

@@ -1,0 +1,21 @@
+/**
+ * Optimistic hide in the SERP embed iframe only (html.insearch-serp-embed set by JS).
+ */
+html.insearch-serp-embed [data-async-type="folsrch"],
+html.insearch-serp-embed [id^="folsrch"],
+html.insearch-serp-embed [data-subtree="folsrch"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+html.insearch-serp-embed #appbar a[href*="udm=50"],
+html.insearch-serp-embed nav a[href*="udm=50"],
+html.insearch-serp-embed [role="tablist"] a[href*="udm=50"] {
+  display: none !important;
+}
+
+html.insearch-serp-embed [aria-label*="AI Overview" i] {
+  display: none !important;
+}

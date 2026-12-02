@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.2";
+  const BUILD = "0.6.3";
 
   const DEFAULTS = {
     enabled: true,
@@ -34,8 +34,52 @@
   function applyRootVars() {
     const search = searchSharePercent();
     const ai = 100 - search;
-    document.documentElement.style.setProperty("--insearch-search-width", `${search}%`);
-    document.documentElement.style.setProperty("--insearch-ai-width", `${ai}%`);
+    document.documentElement.style.setProperty("--insearch-search-width", `${search}vw`);
+    document.documentElement.style.setProperty("--insearch-ai-width", `${ai}vw`);
+  }
+
+  function constrainAiModeColumn() {
+    if (!isNavigateSplit()) return;
+    const search = searchSharePercent();
+    const ai = 100 - search;
+    const ml = `${search}vw`;
+    const w = `${ai}vw`;
+
+    const host = document.getElementById(SERP_HOST);
+    if (host) {
+      host.style.setProperty("width", ml, "important");
+      host.style.setProperty("max-width", ml, "important");
+      host.style.setProperty("left", "0", "important");
+      host.style.setProperty("right", "auto", "important");
+      host.style.setProperty("z-index", "2", "important");
+    }
+
+    document.body.style.setProperty("padding-left", "0", "important");
+    document.body.style.setProperty("padding-right", "0", "important");
+    document.body.style.setProperty("overflow-x", "hidden", "important");
+
+    for (const sel of [
+      "#rcnt",
+      "#cnt",
+      "#center_col",
+      "[role='main']",
+      "footer",
+    ]) {
+      for (const el of document.querySelectorAll(sel)) {
+        if (el.closest(`#${SERP_HOST}`)) continue;
+        el.style.setProperty("margin-left", ml, "important");
+        el.style.setProperty("width", w, "important");
+        el.style.setProperty("max-width", w, "important");
+        el.style.setProperty("box-sizing", "border-box", "important");
+      }
+    }
+
+    for (const el of document.querySelectorAll(".gwi4t, [class*='gwi4']")) {
+      if (el.closest(`#${SERP_HOST}, #rso`)) continue;
+      el.style.setProperty("margin-left", ml, "important");
+      el.style.setProperty("max-width", w, "important");
+      el.style.setProperty("box-sizing", "border-box", "important");
+    }
   }
 
   function stripSearchColumn(doc) {
@@ -164,6 +208,7 @@
       ensureSerpPanel();
       removeStaleRightHost();
       restoreNativeAiChrome();
+      constrainAiModeColumn();
       document.body.style.removeProperty("padding-right");
       document.body.style.removeProperty("padding-left");
     } else if (iframeRight) {
