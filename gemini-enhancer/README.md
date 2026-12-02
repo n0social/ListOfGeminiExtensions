@@ -17,12 +17,16 @@ It does **not** remove AI (that’s [AiRemover](../extension/)). Do not enable *
 - Signed into Google with an account/layout that shows the **Gemini agent rail** on Search.
 - Chrome → load unpacked → this `gemini-enhancer/` folder.
 
-## Download (v0.6.8)
+## Versioning
 
-**[gemini-enhancer-v0.6.8.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.8.zip)**
+Releases use **`0.6.0.N`** (e.g. `0.6.0.1`, `0.6.0.2`). Bump the patch segment in `manifest.json` for each release.
+
+## Download (v0.6.0.1)
+
+**[gemini-enhancer-v0.6.0.1.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.1.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.8.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.1.zip
 ```
 
 Unzip, then Chrome → **Load unpacked** → select the extracted folder (must contain `manifest.json`).
