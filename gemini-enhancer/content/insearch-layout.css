@@ -4,7 +4,8 @@
  */
 
 html.insearch-chat {
-  --insearch-chat-width: 520px;
+  --insearch-search-width: 60%;
+  --insearch-ai-width: 40%;
 }
 
 html.insearch-chat body {
@@ -23,40 +24,40 @@ html.insearch-chat header[role="banner"] {
   max-width: none !important;
 }
 
+/* Legacy right iframe: web column ≈ search share, AI host on the right */
 html.insearch-chat.insearch-chat-split body {
-  padding-right: var(--insearch-chat-width) !important;
+  padding-right: var(--insearch-ai-width) !important;
   box-sizing: border-box;
 }
 
-html.insearch-chat.insearch-chat-split #rcnt {
+html.insearch-chat.insearch-chat-split #rcnt,
+html.insearch-chat.insearch-chat-split #center_col {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  max-width: calc(100vw - var(--insearch-chat-width)) !important;
+  max-width: var(--insearch-search-width) !important;
+  box-sizing: border-box;
 }
 
-/* Hide squeezed native left AI chrome when iframe panel is open */
 html.insearch-chat-iframe-open [data-insearch-hidden-native="1"] {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
-/* Collapse duplicate AI Overview on the left when chatting on the right */
 html.insearch-chat-iframe-open [data-async-type="folsrch"],
 html.insearch-chat-iframe-open [id^="folsrch"] {
   display: none !important;
 }
 
-/* Right panel — extension-owned host only */
 #insearch-ai-frame-host {
   position: fixed !important;
   left: auto !important;
   right: 0 !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: var(--insearch-chat-width) !important;
-  min-width: 400px !important;
-  max-width: min(48vw, 720px) !important;
+  width: var(--insearch-ai-width) !important;
+  min-width: min(40vw, 320px) !important;
+  max-width: 55vw !important;
   height: 100vh !important;
   height: 100dvh !important;
   z-index: 6000 !important;
@@ -77,9 +78,9 @@ html.insearch-chat-iframe-open [id^="folsrch"] {
   background: #202124;
 }
 
-/* Navigate split: web SERP (iframe) on the left, AI Mode = main document (full CSS) */
+/* Navigate split: SERP left (≈60%), AI Mode document uses remaining width on the right */
 html.insearch-chat-nav-split body {
-  padding-left: var(--insearch-chat-width) !important;
+  padding-left: var(--insearch-search-width) !important;
   box-sizing: border-box;
 }
 
@@ -89,9 +90,9 @@ html.insearch-chat-nav-split body {
   right: auto !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: var(--insearch-chat-width) !important;
-  min-width: 400px !important;
-  max-width: min(52vw, 720px) !important;
+  width: var(--insearch-search-width) !important;
+  min-width: min(45vw, 280px) !important;
+  max-width: 75vw !important;
   height: 100vh !important;
   height: 100dvh !important;
   z-index: 8500 !important;

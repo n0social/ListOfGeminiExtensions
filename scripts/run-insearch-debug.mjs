@@ -21,6 +21,7 @@ const SCRIPT_ORDER = [
   "content/insearch-core.js",
   "content/gemini-dock.js",
   "content/ai-mode-panel.js",
+  "content/serp-strip.js",
   "content/insearch-layout.js",
   "content/ai-overview-bridge.js",
   "content/link-bridge.js",
@@ -37,6 +38,7 @@ const chromeMock = `
             enabled: true,
             splitAiMode: true,
             splitStrategy: "navigate",
+            searchSharePercent: 60,
             panelWidth: 520,
             bridgeLinks: true,
           }),
@@ -146,6 +148,29 @@ async function main() {
     }
     if (!serpHost.frameSrc || !String(serpHost.frameSrc).includes("q=")) {
       report.failures.push("nav-split: SERP iframe has no search URL");
+    }
+  const vw = await page.viewportSize();
+    const expectW = vw ? Math.round(vw.width * 0.6) : 0;
+    if (expectW && Math.abs((serpHost.hostWidth || 0) - expectW) > 80) {
+      report.failures.push(
+        `nav-split: SERP host width ${serpHost.hostWidth} not near 60% (~${expectW})`,
+      );
+    }
+
+    await page.goto(
+      `${baseUrl}/fixture-serp-overview.html?q=test+query&insearch_debug=1`,
+      { waitUntil: "load" },
+    );
+    await injectScripts(page);
+    const strip = await page.evaluate(() =>
+      globalThis.INSEARCH_stripAiFromSearchDom?.(document),
+    );
+    report.serpStrip = strip;
+    if (!strip?.overviews) {
+      report.failures.push("serp-strip: did not remove AI Overview from fixture");
+    }
+    if (!strip?.aiModeLinks) {
+      report.failures.push("serp-strip: did not remove AI Mode tab from fixture");
     }
 
     report.serpOverviewFixture = await runFixture(

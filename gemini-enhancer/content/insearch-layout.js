@@ -6,10 +6,11 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.1";
+  const BUILD = "0.6.2";
 
   const DEFAULTS = {
     enabled: true,
+    searchSharePercent: 60,
     panelWidth: 520,
     splitAiMode: true,
     hideOverviewWhenSplit: true,
@@ -25,12 +26,21 @@
   /** @type {typeof DEFAULTS} */
   let settings = { ...DEFAULTS };
 
-  function panelWidthPx() {
-    return Math.min(720, Math.max(400, settings.panelWidth || 520));
+  function searchSharePercent() {
+    const raw = settings.searchSharePercent ?? 60;
+    return Math.min(75, Math.max(45, Number(raw) || 60));
   }
 
   function applyRootVars() {
-    document.documentElement.style.setProperty("--insearch-chat-width", `${panelWidthPx()}px`);
+    const search = searchSharePercent();
+    const ai = 100 - search;
+    document.documentElement.style.setProperty("--insearch-search-width", `${search}%`);
+    document.documentElement.style.setProperty("--insearch-ai-width", `${ai}%`);
+  }
+
+  function stripSearchColumn(doc) {
+    if (!settings.hideOverviewWhenSplit) return null;
+    return globalThis.INSEARCH_stripAiFromSearchDom?.(doc || document) ?? null;
   }
 
   function isNavigateSplit() {
@@ -125,6 +135,9 @@
     if (frame && frame.src !== target) {
       frame.src = target;
     }
+    if (frame) {
+      globalThis.INSEARCH_wireFrameStrip?.(frame);
+    }
   }
 
   function removeStaleRightHost() {
@@ -151,14 +164,15 @@
       ensureSerpPanel();
       removeStaleRightHost();
       restoreNativeAiChrome();
-      document.body.style.setProperty("padding-left", `${panelWidthPx()}px`, "important");
       document.body.style.removeProperty("padding-right");
+      document.body.style.removeProperty("padding-left");
     } else if (iframeRight) {
       applyRootVars();
       reclaimSearchColumn();
       hideNativeAiChrome();
-      document.body.style.setProperty("padding-right", `${panelWidthPx()}px`, "important");
+      stripSearchColumn(document);
       document.body.style.removeProperty("padding-left");
+      document.body.style.removeProperty("padding-right");
     } else {
       document.body.style.removeProperty("padding-right");
       document.body.style.removeProperty("padding-left");
@@ -197,7 +211,7 @@
       splitStrategy: settings.splitStrategy,
       navSplit: isNavigateSplit(),
       iframeRight: iframeRightOpen(),
-      panelWidth: panelWidthPx(),
+      searchSharePercent: searchSharePercent(),
       nativeHidden: document.querySelectorAll(`[${HIDDEN_NATIVE}]`).length,
       htmlClass: document.documentElement.className,
       hostRect: rect

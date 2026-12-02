@@ -1,5 +1,6 @@
 const DEFAULTS = {
   enabled: true,
+  searchSharePercent: 60,
   panelWidth: 520,
   splitAiMode: true,
   splitStrategy: "navigate",
@@ -17,6 +18,8 @@ function readForm() {
     enabled: data.get("enabled") === "on",
     splitAiMode: data.get("splitAiMode") === "on",
     splitStrategy: data.get("splitStrategy") || DEFAULTS.splitStrategy,
+    searchSharePercent:
+      Number(data.get("searchSharePercent")) || DEFAULTS.searchSharePercent,
     panelWidth: Number(data.get("panelWidth")) || DEFAULTS.panelWidth,
   };
 }
