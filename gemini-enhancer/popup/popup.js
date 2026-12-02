@@ -1,6 +1,9 @@
 const DEFAULTS = {
   enabled: true,
   panelWidth: 380,
+  bridgeLinks: true,
+  routeImagesToSearch: true,
+  routeExternalAsSearch: true,
 };
 
 const form = document.getElementById("settings");

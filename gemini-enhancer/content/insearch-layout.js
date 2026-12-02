@@ -6,6 +6,9 @@
   const DEFAULTS = {
     enabled: true,
     panelWidth: 380,
+    bridgeLinks: true,
+    routeImagesToSearch: true,
+    routeExternalAsSearch: true,
   };
 
   const collectDocks = globalThis.INSEARCH_collectGeminiDocks ?? (() => []);

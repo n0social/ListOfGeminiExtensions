@@ -27,10 +27,22 @@
           value="380"
         />
       </label>
+      <label class="row">
+        <span>Bridge links to Search (left)</span>
+        <input type="checkbox" name="bridgeLinks" checked />
+      </label>
+      <label class="row">
+        <span>Image links → Image Search</span>
+        <input type="checkbox" name="routeImagesToSearch" checked />
+      </label>
+      <label class="row">
+        <span>External sites → Search query</span>
+        <input type="checkbox" name="routeExternalAsSearch" checked />
+      </label>
     </form>
     <p class="hint">
-      Works when Google shows the Gemini agent / “chat about this” rail. Reload the
-      results tab after toggling. Not made by Google.
+      Click routing uses the left results column when possible. Reload the tab after
+      toggling. Not made by Google.
     </p>
     <script src="popup.js"></script>
   </body>

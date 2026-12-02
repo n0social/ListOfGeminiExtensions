@@ -28,6 +28,25 @@ Google Search often puts **Gemini / “chat about this section”** in a **left 
 - `content/gemini-dock.js` — find the Gemini rail (`.gwi4t`, geometry, aria labels).
 - `content/insearch-layout.js` — pin dock right, reclaim left column, observe DOM mutations.
 - `content/insearch-layout.css` — `--insearch-chat-width`, fixed right panel.
+- `content/link-bridge.js` — **link routing** (v0.3+): intercept clicks inside the dock.
+
+### Link routing (fluid left column)
+
+When Gemini shows **citations, image chips, or “open” links**, Google often opens **another Gemini or overlay screen**. Insearch can **re-route** many clicks so the **left Search column** updates instead:
+
+| Link type | What we try |
+| --------- | ----------- |
+| `google.com/search?...` | Navigate the tab → results refresh on the **left** |
+| Image / `tbm=isch` | Same tab → **Image Search** on the left |
+| External `http(s)` | Derive a query from link text → **web Search** on the left (toggle: “External sites → Search query”) |
+
+**Limits (be honest):**
+
+- We **cannot** run Gemini’s proprietary in-panel viewers inside `#rso`; we **intercept navigation** and map to Search where possible.
+- **Shadow DOM / closed iframes** inside the dock may block some clicks—hooks are capture-phase on the document but brittle when Google updates UI.
+- Many sites **block iframes**, so we do **not** embed arbitrary pages on the left; we use **Search** (web or images) instead of a second full-page app.
+- Whole-tab `location` updates reload layout; the right dock usually reappears after Google loads.
+- Buttons that are **not** `<a href>` (SPA handlers without links) need **per-control** handlers in a future release.
 
 ### Compatibility
 
