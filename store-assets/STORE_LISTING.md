@@ -6,8 +6,9 @@ Use this document when filling out the [Chrome Web Store Developer Dashboard](ht
 
 | Asset | Path | Store use |
 | ----- | ---- | --------- |
-| **Store icon (128×128)** | [`icons/chrome-store-icon-128.png`](icons/chrome-store-icon-128.png) | **Required** — “Store icon” upload |
-| **High-res master** | [`icons/icon-master-512.png`](icons/icon-master-512.png) | Marketing, future tiles |
+| **Store icon (exactly 128×128)** | [`icons/store-icon-128x128.png`](icons/store-icon-128x128.png) | **Required** — upload this as “Store icon” (not the 512px master) |
+| **Same file (alias)** | [`icons/chrome-store-icon-128.png`](icons/chrome-store-icon-128.png) | Identical to `store-icon-128x128.png` |
+| **High-res master** | [`icons/icon-master-512.png`](icons/icon-master-512.png) | Marketing only — **do not** upload as the store icon |
 | **Package ZIP** | [`../dist/search-without-ai-v*.zip`](../dist/) | Upload under **Package** (or zip `extension/` after bumping version) |
 
 Extension toolbar icons (`16`, `48`, `128`) live in [`extension/icons/`](../extension/icons/) and ship inside the ZIP.
