@@ -2,6 +2,8 @@
  * Find Google Search "AI Mode" UI (udm=50, AI Mode tab, agent rail) for right-side layout.
  */
 (() => {
+  if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
+
   const UDM = "50";
   const RESULTS_SELECTOR = "#center_col, #search, #rso, #searchform, [name='q']";
   const ARIA_AI =

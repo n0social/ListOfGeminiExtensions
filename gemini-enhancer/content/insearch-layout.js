@@ -1,4 +1,6 @@
 (() => {
+  if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
+
   const ROOT = "insearch-chat";
   const HIDDEN_NATIVE = "data-insearch-hidden-native";
   const FRAME_HOST = "insearch-ai-frame-host";

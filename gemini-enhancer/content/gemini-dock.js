@@ -3,6 +3,8 @@
  * Shared heuristics with AiRemover — here we reposition instead of hide.
  */
 (() => {
+  if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
+
   const RESULTS_SELECTOR = "#center_col, #search, #rso, #searchform, [name='q']";
   const GEMINI_HREF =
     /(?:gemini|bard)\.google|genai|aistudio|[?&]udm=50(?:&|$)|\/chat\b|aimode/i;

@@ -3,6 +3,8 @@
  * uses "Ask anything" / Search more from the AI Overview instead of leaving the page.
  */
 (() => {
+  if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
+
   const HOST_ID = "insearch-ai-frame-host";
   const FRAME_ID = "insearch-ai-frame";
   const UDM = "50";

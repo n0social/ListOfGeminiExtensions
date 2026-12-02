@@ -1,5 +1,6 @@
 /**
- * Insearch Chat — left = web SERP, right = our iframe host only (never squash Google's DOM).
+ * Insearch Chat — injected on the top Search frame only (manifest all_frames: false).
+ * Must not run inside #insearch-ai-frame or Google AI Mode loses its layout/CSS.
  */
 
 html.insearch-chat {

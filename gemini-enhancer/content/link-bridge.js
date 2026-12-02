@@ -3,6 +3,8 @@
  * instead of opening extra Gemini overlays / screens.
  */
 (() => {
+  if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
+
   const DOCK_MARK = "data-insearch-chat-dock";
   const DEFAULTS = {
     enabled: true,
