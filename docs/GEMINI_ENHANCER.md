@@ -27,7 +27,8 @@
 
 ### Limits (important)
 
-- The right panel is a **same-origin iframe** to Google Search AI Mode. If Google blocks embedding or changes CSP, the panel may be blank; we fall back to documenting that in release notes.
+- The right panel is a **same-origin iframe** to Google Search AI Mode. **Content scripts must not run inside that iframe** (`all_frames: false` as of v0.5.2) or Google’s layout CSS is overridden and the panel looks like a flat text dump.
+- If Google blocks embedding or changes CSP, the panel may be blank; we document that in release notes.
 - **AiRemover** that hides the AI Overview or left rail conflicts with this tool — disable those toggles when testing Insearch.
 - Controls that are **not** links (custom web components with no `udm=50` URL) may still force navigation until we add selectors for your layout — use `?insearch_debug=1` and report what you see.
 
