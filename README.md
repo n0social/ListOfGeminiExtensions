@@ -26,11 +26,15 @@ Download the packaged extension, extract it, then load the **folder** in Chrome 
 
 | Version | File |
 | -------- | ---- |
-| **0.1.9** | [**search-without-ai-v0.1.9.zip**](dist/search-without-ai-v0.1.9.zip) |
+| **0.1.10** | [**search-without-ai-v0.1.10.zip**](dist/search-without-ai-v0.1.10.zip) |
 
-Direct link (main branch):
+**Download (direct link — main branch):**
 
-https://github.com/n0social/SearchbeforeAi/raw/main/dist/search-without-ai-v0.1.9.zip
+[![](https://img.shields.io/badge/Download-search--without--ai--v0.1.10.zip-blue)](https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1.10.zip)
+
+```
+https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1.10.zip
+```
 
 > Chrome does not install from a `.zip` directly. Unzip first, then **Load unpacked** and select the extracted folder (it must contain `manifest.json` at the top level).
 
@@ -46,7 +50,7 @@ Output: `dist/search-without-ai-v<version>.zip` (version from `extension/manifes
 
 ### From the downloaded ZIP
 
-1. Download [**search-without-ai-v0.1.9.zip**](dist/search-without-ai-v0.1.9.zip) and extract it to a folder on your computer.
+1. Download [**search-without-ai-v0.1.10.zip**](dist/search-without-ai-v0.1.10.zip) ([raw ZIP on GitHub](https://github.com/n0social/TheTimeBeforeAi/raw/main/dist/search-without-ai-v0.1.10.zip)) and extract it to a folder on your computer.
 2. Open Chrome → `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the **extracted** folder (not the `.zip` file).
