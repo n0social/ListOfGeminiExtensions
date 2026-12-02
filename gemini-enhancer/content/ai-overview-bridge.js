@@ -225,9 +225,7 @@
     if (u.hostname && !u.hostname.includes("google.")) return;
     const currentUdm = new URL(location.href).searchParams.get("udm");
     if (currentUdm === UDM) return;
-    if (!event.canIntercept) return;
 
-    event.preventDefault();
     globalThis.INSEARCH_ensureQueryOnUrl?.(u);
     u.searchParams.set("insearch_split", "1");
     const target = u.href;
@@ -236,17 +234,31 @@
     globalThis.__INSEARCH_aiPanelOpen = { url: target, mode: "navigate", at: Date.now() };
 
     if (settings.splitStrategy === "iframe") {
+      if (event.canIntercept) event.preventDefault();
       openAiModeInRightIframe(target);
       return;
     }
 
-    if (event.intercept) {
-      event.intercept({
-        handler: () => event.navigation.navigate(target),
-      });
-    } else {
-      location.assign(target);
+    // Navigation API: intercept() and preventDefault() are mutually exclusive.
+    if (event.canIntercept && typeof event.intercept === "function") {
+      try {
+        event.intercept({
+          handler: () => event.navigation.navigate(target),
+        });
+        return;
+      } catch {
+        /* fall through to assign */
+      }
     }
+
+    if (event.canIntercept) {
+      try {
+        event.preventDefault();
+      } catch {
+        /* already handled */
+      }
+    }
+    location.assign(target);
   }
 
   function bind() {
