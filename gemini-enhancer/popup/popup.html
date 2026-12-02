@@ -9,7 +9,7 @@
   <body>
     <header>
       <h1>Insearch Chat</h1>
-      <p class="tagline">Ask anything → AI Mode on the right; links stay left</p>
+      <p class="tagline">Ask anything → AI Mode page + web results on the left</p>
     </header>
     <form id="settings">
       <label class="row main">
@@ -17,11 +17,18 @@
         <input type="checkbox" name="enabled" checked />
       </label>
       <label class="row">
-        <span>Ask anything → right AI Mode panel</span>
+        <span>Ask anything → split AI Mode + web results</span>
         <input type="checkbox" name="splitAiMode" checked />
       </label>
+      <label class="row">
+        <span>Split style</span>
+        <select name="splitStrategy">
+          <option value="navigate" selected>AI Mode main page (recommended)</option>
+          <option value="iframe">Right iframe (legacy, often broken)</option>
+        </select>
+      </label>
       <label class="row range">
-        <span>Chat panel width <strong id="widthVal">520</strong>px</span>
+        <span>Side panel width <strong id="widthVal">520</strong>px</span>
         <input
           type="range"
           name="panelWidth"
@@ -45,7 +52,8 @@
       </label>
     </form>
     <p class="hint">
-      Pins <strong>AI Mode</strong> / agent UI on the right. Use <code>?insearch_debug=1</code> on
+      Opens <strong>AI Mode</strong> as the main tab; web results stay in a left iframe. Use
+      <code>?insearch_debug=1</code> on
       Search for a HUD. Reload after toggling. Not made by Google.
     </p>
     <script src="popup.js"></script>

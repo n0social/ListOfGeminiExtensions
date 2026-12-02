@@ -4,12 +4,16 @@
   const ROOT = "insearch-chat";
   const HIDDEN_NATIVE = "data-insearch-hidden-native";
   const FRAME_HOST = "insearch-ai-frame-host";
+  const SERP_HOST = "insearch-serp-frame-host";
+  const SERP_FRAME = "insearch-serp-frame";
+  const BUILD = "0.6.0";
 
   const DEFAULTS = {
     enabled: true,
     panelWidth: 520,
     splitAiMode: true,
     hideOverviewWhenSplit: true,
+    splitStrategy: "navigate",
     bridgeLinks: true,
     routeImagesToSearch: true,
     routeExternalAsSearch: true,
@@ -29,16 +33,20 @@
     document.documentElement.style.setProperty("--insearch-chat-width", `${panelWidthPx()}px`);
   }
 
+  function isNavigateSplit() {
+    return Boolean(globalThis.INSEARCH_isNavigateSplitActive?.() && settings.splitAiMode);
+  }
+
   function hideNativeAiChrome() {
-    if (!settings.splitAiMode) return;
+    if (!settings.splitAiMode || isNavigateSplit()) return;
     for (const el of collectDocks()) {
-      if (el.id === FRAME_HOST) continue;
+      if (el.id === FRAME_HOST || el.id === SERP_HOST) continue;
       el.setAttribute(HIDDEN_NATIVE, "1");
       el.style.setProperty("display", "none", "important");
     }
     document.querySelectorAll(".gwi4t, [class*='gwi4']").forEach((el) => {
       if (el.closest("#rso")) return;
-      if (el.id === FRAME_HOST) return;
+      if (el.id === FRAME_HOST || el.id === SERP_HOST) continue;
       el.setAttribute(HIDDEN_NATIVE, "1");
       el.style.setProperty("display", "none", "important");
     });
@@ -52,6 +60,7 @@
   }
 
   function reclaimSearchColumn() {
+    if (isNavigateSplit()) return;
     document.body.style.setProperty("padding-left", "0", "important");
     document.body.style.setProperty("margin-left", "0", "important");
     for (const sel of [
@@ -70,24 +79,95 @@
     }
   }
 
-  function iframeIsOpen() {
+  function buildSerpFrameUrl() {
+    const q = globalThis.INSEARCH_getQuery?.() ?? new URL(location.href).searchParams.get("q");
+    return (
+      globalThis.INSEARCH_buildSerpUrl?.(q || " ") ??
+      (() => {
+        const u = new URL("/search", location.origin);
+        u.searchParams.set("q", q || " ");
+        return u.href;
+      })()
+    );
+  }
+
+  function ensureSerpPanel() {
+    let host = document.getElementById(SERP_HOST);
+    if (!host) {
+      host = document.createElement("div");
+      host.id = SERP_HOST;
+      host.setAttribute("data-insearch-version", BUILD);
+      host.setAttribute("aria-label", "Web search results");
+
+      const frame = document.createElement("iframe");
+      frame.id = SERP_FRAME;
+      frame.name = SERP_FRAME;
+      frame.title = "Web search results";
+
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "insearch-serp-close";
+      close.setAttribute("aria-label", "Close split and return to web results");
+      close.textContent = "\u00d7";
+
+      close.addEventListener("click", () => {
+        const u = new URL(buildSerpFrameUrl());
+        location.assign(u.href);
+      });
+
+      host.appendChild(frame);
+      host.appendChild(close);
+      document.body.appendChild(host);
+    }
+
+    const frame = document.getElementById(SERP_FRAME);
+    const target = buildSerpFrameUrl();
+    if (frame && frame.src !== target) {
+      frame.src = target;
+    }
+  }
+
+  function removeStaleRightHost() {
+    if (!isNavigateSplit()) return;
+    const stale = document.getElementById(FRAME_HOST);
+    stale?.remove();
+  }
+
+  function iframeRightOpen() {
     return Boolean(document.getElementById(FRAME_HOST));
   }
 
   function syncSplitClasses() {
-    const open = iframeIsOpen() && settings.enabled && settings.splitAiMode;
+    const navSplit = isNavigateSplit() && settings.enabled;
+    const iframeRight = iframeRightOpen() && settings.enabled && settings.splitAiMode && !navSplit;
+
     document.documentElement.classList.toggle(ROOT, settings.enabled);
-    document.documentElement.classList.toggle(`${ROOT}-split`, open);
-    document.documentElement.classList.toggle(`${ROOT}-iframe-open`, open);
-    if (open) {
+    document.documentElement.classList.toggle(`${ROOT}-nav-split`, navSplit);
+    document.documentElement.classList.toggle(`${ROOT}-split`, navSplit || iframeRight);
+    document.documentElement.classList.toggle(`${ROOT}-iframe-open`, iframeRight);
+
+    if (navSplit) {
+      applyRootVars();
+      ensureSerpPanel();
+      removeStaleRightHost();
+      restoreNativeAiChrome();
+      document.body.style.setProperty("padding-left", `${panelWidthPx()}px`, "important");
+      document.body.style.removeProperty("padding-right");
+    } else if (iframeRight) {
       applyRootVars();
       reclaimSearchColumn();
       hideNativeAiChrome();
       document.body.style.setProperty("padding-right", `${panelWidthPx()}px`, "important");
+      document.body.style.removeProperty("padding-left");
     } else {
       document.body.style.removeProperty("padding-right");
+      document.body.style.removeProperty("padding-left");
       restoreNativeAiChrome();
-      document.documentElement.classList.remove(`${ROOT}-iframe-open`, `${ROOT}-split`);
+      document.documentElement.classList.remove(
+        `${ROOT}-iframe-open`,
+        `${ROOT}-split`,
+        `${ROOT}-nav-split`,
+      );
     }
   }
 
@@ -109,11 +189,14 @@
         "position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#0f172a;color:#a7f3d0;font:11px/1.4 ui-monospace,monospace;padding:10px;max-height:42vh;overflow:auto;border-top:2px solid #34d399;white-space:pre-wrap;";
       document.documentElement.appendChild(bar);
     }
-    const host = document.getElementById(FRAME_HOST);
+    const host = document.getElementById(FRAME_HOST) || document.getElementById(SERP_HOST);
     const rect = host?.getBoundingClientRect();
     const snapshot = {
+      build: BUILD,
       ts: Date.now(),
-      iframeOpen: Boolean(host),
+      splitStrategy: settings.splitStrategy,
+      navSplit: isNavigateSplit(),
+      iframeRight: iframeRightOpen(),
       panelWidth: panelWidthPx(),
       nativeHidden: document.querySelectorAll(`[${HIDDEN_NATIVE}]`).length,
       htmlClass: document.documentElement.className,
@@ -133,7 +216,13 @@
     if (!settings.enabled) {
       restoreNativeAiChrome();
       document.body.style.removeProperty("padding-right");
-      document.documentElement.classList.remove(ROOT, `${ROOT}-split`, `${ROOT}-iframe-open`);
+      document.body.style.removeProperty("padding-left");
+      document.documentElement.classList.remove(
+        ROOT,
+        `${ROOT}-split`,
+        `${ROOT}-iframe-open`,
+        `${ROOT}-nav-split`,
+      );
       paintDebug();
       return;
     }

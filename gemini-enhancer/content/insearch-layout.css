@@ -76,3 +76,64 @@ html.insearch-chat-iframe-open [id^="folsrch"] {
   display: block !important;
   background: #202124;
 }
+
+/* Navigate split: web SERP (iframe) on the left, AI Mode = main document (full CSS) */
+html.insearch-chat-nav-split body {
+  padding-left: var(--insearch-chat-width) !important;
+  box-sizing: border-box;
+}
+
+#insearch-serp-frame-host {
+  position: fixed !important;
+  left: 0 !important;
+  right: auto !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: var(--insearch-chat-width) !important;
+  min-width: 400px !important;
+  max-width: min(52vw, 720px) !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 8500 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #fff;
+  border-right: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+#insearch-serp-frame {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  display: block !important;
+  background: #fff;
+}
+
+#insearch-serp-frame-host .insearch-serp-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.06);
+  color: #3c4043;
+}
+
+@media (prefers-color-scheme: dark) {
+  #insearch-serp-frame-host {
+    background: #202124;
+    border-right-color: rgba(255, 255, 255, 0.12);
+  }
+  #insearch-serp-frame-host .insearch-serp-close {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e8eaed;
+  }
+}

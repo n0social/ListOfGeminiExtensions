@@ -2,6 +2,7 @@ const DEFAULTS = {
   enabled: true,
   panelWidth: 520,
   splitAiMode: true,
+  splitStrategy: "navigate",
   bridgeLinks: true,
   routeImagesToSearch: true,
   routeExternalAsSearch: true,
@@ -15,6 +16,7 @@ function readForm() {
   return {
     enabled: data.get("enabled") === "on",
     splitAiMode: data.get("splitAiMode") === "on",
+    splitStrategy: data.get("splitStrategy") || DEFAULTS.splitStrategy,
     panelWidth: Number(data.get("panelWidth")) || DEFAULTS.panelWidth,
   };
 }

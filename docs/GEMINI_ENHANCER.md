@@ -16,7 +16,7 @@
 
 | Piece | Behavior |
 | ----- | -------- |
-| **`ai-overview-bridge.js`** | Intercepts **Ask anything** / AI Overview actions and links to `udm=50`; opens **`/search?q=…&udm=50`** in a **right-side iframe** instead of navigating the whole tab. |
+| **`ai-overview-bridge.js`** | Intercepts **Ask anything** / AI Overview actions; default (**v0.6.0**) navigates to **`udm=50&insearch_split=1`** so AI Mode is the **top-level page** (full UI), with classic web results in a **left iframe**. |
 | **`ai-mode-panel.js` + layout** | If Google already shows an AI agent rail, **pins it on the right** and clears the left offset. |
 | **Left column** | Keeps `#rso` / organic results visible; does not remove the AI Overview unless you use AiRemover separately. |
 
@@ -27,7 +27,7 @@
 
 ### Limits (important)
 
-- The right panel is a **same-origin iframe** to Google Search AI Mode. **Content scripts must not run inside that iframe** (`all_frames: false` as of v0.5.2) or Google’s layout CSS is overridden and the panel looks like a flat text dump.
+- **Google AI Mode does not render correctly inside a nested iframe** (unstyled text dump even without extension CSS). v0.6.0 avoids embedding AI Mode; optional legacy “right iframe” mode remains in the popup.
 - If Google blocks embedding or changes CSP, the panel may be blank; we document that in release notes.
 - **AiRemover** that hides the AI Overview or left rail conflicts with this tool — disable those toggles when testing Insearch.
 - Controls that are **not** links (custom web components with no `udm=50` URL) may still force navigation until we add selectors for your layout — use `?insearch_debug=1` and report what you see.
