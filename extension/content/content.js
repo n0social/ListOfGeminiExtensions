@@ -48,11 +48,47 @@
     return startEl;
   }
 
+  const markDock = globalThis.SEARCH_WITHOUT_AI_markDock ?? (() => {});
+
   function storeHiddenDisplay(el) {
     if (!el.hasAttribute(HIDDEN_ATTR)) {
       el.setAttribute(HIDDEN_ATTR, el.style.display || "");
     }
     el.style.display = "none";
+  }
+
+  function storeHiddenDock(el) {
+    storeHiddenDisplay(el);
+    markDock(el);
+    el.style.setProperty("width", "0", "important");
+    el.style.setProperty("min-width", "0", "important");
+    el.style.setProperty("overflow", "hidden", "important");
+    el.style.setProperty("pointer-events", "none", "important");
+  }
+
+  function reclaimLayoutFromAiDock() {
+    document.body.style.setProperty("padding-left", "0", "important");
+    document.body.style.setProperty("margin-left", "0", "important");
+    for (const sel of [
+      "#center_col",
+      "#rcnt",
+      "#search",
+      "#appbar",
+      "#searchform",
+      "header[role='banner']",
+      "#gb",
+    ]) {
+      const node = document.querySelector(sel);
+      if (!node) continue;
+      node.style.setProperty("margin-left", "0", "important");
+      node.style.setProperty("padding-left", "", "important");
+    }
+    const form = document.querySelector('form[action="/search"]');
+    let row = form?.parentElement;
+    for (let i = 0; i < 4 && row; i++) {
+      row.style.setProperty("padding-left", "0", "important");
+      row = row.parentElement;
+    }
   }
 
   function restoreIfContainsResults() {
@@ -140,7 +176,8 @@
 
     if (settings.hideGeminiRail) {
       const rails = collectGeminiRails();
-      rails.forEach(storeHiddenDisplay);
+      rails.forEach(storeHiddenDock);
+      if (rails.length > 0) reclaimLayoutFromAiDock();
       document.documentElement.classList.toggle(
         "search-without-ai-rail-hidden",
         rails.length > 0,
@@ -206,7 +243,13 @@
       document.querySelectorAll(`[${HIDDEN_ATTR}]`).forEach((el) => {
         el.style.display = el.getAttribute(HIDDEN_ATTR) ?? "";
         el.removeAttribute(HIDDEN_ATTR);
+        el.removeAttribute("data-search-without-ai-dock");
+        el.style.removeProperty("width");
+        el.style.removeProperty("min-width");
+        el.style.removeProperty("overflow");
+        el.style.removeProperty("pointer-events");
       });
+      document.documentElement.classList.remove("search-without-ai-rail-hidden");
     } else {
       scheduleCleanup();
     }

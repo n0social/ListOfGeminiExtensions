@@ -17,10 +17,25 @@ html.search-without-ai [class*="gwi4t"] {
   visibility: hidden !important;
 }
 
+html.search-without-ai [data-search-without-ai-dock="1"] {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* Reclaim horizontal space when Google reserves a left AI dock (best-effort). */
 html.search-without-ai.search-without-ai-rail-hidden #center_col,
 html.search-without-ai.search-without-ai-rail-hidden #appbar,
 html.search-without-ai.search-without-ai-rail-hidden #searchform {
   margin-left: 0 !important;
   padding-left: max(12px, env(safe-area-inset-left)) !important;
+}
+
+html.search-without-ai.search-without-ai-rail-hidden body {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
 }
