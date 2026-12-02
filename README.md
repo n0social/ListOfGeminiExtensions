@@ -11,7 +11,7 @@ Use it when you want to remember what searching felt like before AI Overviews, t
 ### Also in this repo: Gemini Enhancer Tool — Insearch Chat
 
 Extension **`gemini-enhancer/`** — **Ask anything** opens **AI Mode on the right**; web results stay on the left.  
-Download: [**gemini-enhancer-v0.6.0.1.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.1.zip) · [docs/GEMINI_ENHANCER.md](docs/GEMINI_ENHANCER.md)
+Download: [**gemini-enhancer-v0.6.0.2.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.2.zip) · [docs/GEMINI_ENHANCER.md](docs/GEMINI_ENHANCER.md)
 
 ## What it removes on Google
 

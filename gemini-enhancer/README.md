@@ -21,12 +21,22 @@ It does **not** remove AI (that’s [AiRemover](../extension/)). Do not enable *
 
 Releases use **`0.6.0.N`** (e.g. `0.6.0.1`, `0.6.0.2`). Bump the patch segment in `manifest.json` for each release.
 
-## Download (v0.6.0.1)
+### Store icon
 
-**[gemini-enhancer-v0.6.0.1.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.1.zip)**
+**Split layout** — web links (left) + AI spark (right). Procedural icon (not Google-branded):
+
+```bash
+python3 gemini-enhancer/scripts/generate-icon.py
+```
+
+Outputs: `gemini-enhancer/icons/icon{16,48,128}.png`, `store-assets/insearch-chat-store-{128,512}.png`.
+
+## Download (v0.6.0.2)
+
+**[gemini-enhancer-v0.6.0.2.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.2.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.1.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.2.zip
 ```
 
 Unzip, then Chrome → **Load unpacked** → select the extracted folder (must contain `manifest.json`).
