@@ -33,12 +33,25 @@
     }
   }
 
+  function isSearchFilterBar(el) {
+    if (!el?.closest) return false;
+    if (el.closest('[role="navigation"], [role="tablist"], #appbar, nav[role="list"]')) {
+      return true;
+    }
+    const r = el.getBoundingClientRect();
+    return r.height < 80 && r.width < window.innerWidth * 0.9;
+  }
+
   function isSafePanelRoot(el) {
     if (!el || el === document.body || el === document.documentElement) return false;
+    if (el.matches?.('a, button, [role="tab"], [role="listitem"]')) return false;
+    if (isSearchFilterBar(el)) return false;
     if (el.querySelector("a[href] h3, .yuRUbf, .LC20lb") && el.querySelector("#rso")) {
       return false;
     }
     if (containsResults(el) && el.querySelector("#rso")) return false;
+    const rect = el.getBoundingClientRect();
+    if (rect.left > MAX_PANEL_LEFT && !isAiModeUrl()) return false;
     return true;
   }
 
@@ -87,18 +100,17 @@
   function fromAiModeAnchors() {
     const roots = new Set();
     for (const a of document.querySelectorAll('a[href*="udm="], a[href*="udm%3D"]')) {
+      if (a.closest("#rso, #center_col [role='navigation'], nav[role='list']")) continue;
+      const linkRect = a.getBoundingClientRect();
+      if (linkRect.left > MAX_PANEL_LEFT) continue;
       try {
         const u = new URL(a.href, location.origin);
         if (u.searchParams.get("udm") !== UDM) continue;
       } catch {
         if (!a.href.includes(`udm=${UDM}`) && !a.href.includes("udm%3D50")) continue;
       }
-      const tab = a.closest('[role="listitem"], [role="tab"]') || a;
-      const panel =
-        tab.closest("aside, nav, section, div")?.parentElement?.querySelector?.("aside, [role='complementary']") ||
-        climbToPanel(tab);
-      if (panel && isSafePanelRoot(panel) && panelHasAiSignal(panel)) roots.add(panel);
-      else if (isSafePanelRoot(climbToPanel(a))) roots.add(climbToPanel(a));
+      const panel = climbToPanel(a);
+      if (isSafePanelRoot(panel) && panelHasAiSignal(panel)) roots.add(panel);
     }
     return roots;
   }

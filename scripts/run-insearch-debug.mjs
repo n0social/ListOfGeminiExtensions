@@ -88,13 +88,6 @@ async function main() {
       fullPage: true,
     });
 
-    await page.click('#gemini-dock a[href*="tbm=isch"]');
-    await page.waitForTimeout(300);
-    report.fixtureAfterImageClick = {
-      snapshot: await page.evaluate(() => globalThis.INSEARCH_debugSnapshot?.()),
-      bridgeHits: await page.evaluate(() => globalThis.__INSEARCH_bridgeHits ?? 0),
-      lastBridge: await page.evaluate(() => globalThis.__INSEARCH_lastBridge ?? null),
-    };
   } finally {
     server.close();
   }
