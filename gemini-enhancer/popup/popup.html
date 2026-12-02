@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gemini Enhancer</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Gemini Enhancer</h1>
+      <p class="tagline">Gemini on Chrome — gemini.google.com</p>
+    </header>
+    <form id="settings">
+      <label class="row main">
+        <span>Enabled on Gemini</span>
+        <input type="checkbox" name="enabled" checked />
+      </label>
+      <label class="row">
+        <span>Wider chat column</span>
+        <input type="checkbox" name="wideChat" checked />
+      </label>
+      <label class="row">
+        <span>Readable message text</span>
+        <input type="checkbox" name="readableText" checked />
+      </label>
+      <label class="row">
+        <span>Focus layout</span>
+        <input type="checkbox" name="focusLayout" />
+      </label>
+    </form>
+    <p class="hint">
+      Open or refresh <a href="https://gemini.google.com/" target="_blank" rel="noopener"
+        >gemini.google.com</a
+      >
+      after changing settings.
+    </p>
+    <script src="popup.js"></script>
+  </body>
+</html>

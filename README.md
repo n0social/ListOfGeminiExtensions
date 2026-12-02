@@ -8,6 +8,11 @@ Use it when you want to remember what searching felt like before AI Overviews, t
 - **Permissions:** `storage` only (saved toggles); runs only on Google `/search` pages
 - **Privacy:** No analytics, no network calls — see [PRIVACY.md](PRIVACY.md)
 
+### Also in this repo: Gemini Enhancer
+
+Separate extension for **[Gemini on Chrome](https://gemini.google.com/)** (`gemini-enhancer/`).  
+Docs: [docs/GEMINI_ENHANCER.md](docs/GEMINI_ENHANCER.md) · Package: `./scripts/package-gemini-enhancer.sh` → `dist/gemini-enhancer-v*.zip`
+
 ## What it removes on Google
 
 | Feature | What you get |
@@ -96,16 +101,15 @@ Google changes markup often; if something slips through, open an issue with your
 ## Development
 
 ```text
-extension/
-  manifest.json
-  content/          # SERP scripts + early CSS
-  popup/            # Toolbar UI
-  icons/
-  PRIVACY.md
+extension/          # AiRemover (Google Search)
+gemini-enhancer/    # Gemini on Chrome (gemini.google.com)
 scripts/
   package-extension.sh
+  package-gemini-enhancer.sh
 dist/               # Released .zip builds
-store-assets/       # Chrome Web Store icon + listing copy
+store-assets/       # AiRemover store assets
+docs/
+  GEMINI_ENHANCER.md
 ```
 
 Validation checklist for manual QA:
