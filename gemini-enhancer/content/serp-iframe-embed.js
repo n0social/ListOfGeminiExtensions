@@ -1,6 +1,5 @@
 /**
  * Runs only in the left web-results iframe (insearch_serp_embed=1).
- * Strips AI Overview + AI Mode tab; does not touch layout on the AI Mode parent.
  */
 (() => {
   if (window.top === window.self) return;
@@ -44,9 +43,6 @@
     el.setAttribute(MARK, "1");
     el.style.setProperty("display", "none", "important");
     el.style.setProperty("visibility", "hidden", "important");
-    el.style.setProperty("height", "0", "important");
-    el.style.setProperty("overflow", "hidden", "important");
-    el.style.setProperty("pointer-events", "none", "important");
     try {
       el.remove();
     } catch {
@@ -55,32 +51,22 @@
     return true;
   }
 
-  function getMainBody() {
-    return document.querySelector("#rcnt") || document.querySelector("#center_col");
-  }
-
   function strip() {
     let overviews = 0;
     let aiModeLinks = 0;
-    const main = getMainBody();
+    const main = document.querySelector("#rcnt") || document.querySelector("#center_col");
 
     const folsrch =
       main?.querySelector('[data-async-type="folsrch"]') ||
-      main?.querySelector('[id^="folsrch"]') ||
-      document.querySelector('[data-async-type="folsrch"]');
+      main?.querySelector('[id^="folsrch"]');
     if (folsrch) {
       const block = climbToAiBlock(folsrch);
       if (block && !hidesOrganicResults(block) && hideEl(block)) overviews += 1;
     }
 
-    for (const heading of document.querySelectorAll('[role="heading"], h1, h2, h3')) {
-      const text = heading.textContent?.trim() ?? "";
-      if (!/ai overview/i.test(text)) continue;
-      const block = climbToAiBlock(heading);
-      if (block && !hidesOrganicResults(block) && hideEl(block)) overviews += 1;
-    }
-
-    for (const a of document.querySelectorAll('a[href*="udm=50"], a[href*="udm%3D50"]')) {
+    for (const a of document.querySelectorAll(
+      "#appbar a[href*='udm=50'], nav a[href*='udm=50'], [role='tablist'] a[href*='udm=50']",
+    )) {
       if (a.closest("#rso, .yuRUbf")) continue;
       const row =
         a.closest('[role="listitem"], [role="tab"], li') ||
@@ -89,27 +75,29 @@
       if (hideEl(row)) aiModeLinks += 1;
     }
 
-    for (const tab of document.querySelectorAll('[role="list"] > *, [role="tablist"] > *')) {
-      if (/^\s*ai\s*mode\s*$/i.test(tab.textContent?.trim() ?? "")) {
-        if (hideEl(tab)) aiModeLinks += 1;
-      }
-    }
-
     document.documentElement.classList.add("insearch-serp-embed");
-    globalThis.__INSEARCH_serpEmbedStrip = { overviews, aiModeLinks, at: Date.now() };
     return overviews + aiModeLinks;
   }
 
   document.documentElement.classList.add("insearch-serp-embed");
-  const schedule = () => strip();
-  schedule();
-  new MutationObserver(schedule).observe(document.documentElement, {
+
+  let stripTimer = 0;
+  const debouncedStrip = () => {
+    if (stripTimer) return;
+    stripTimer = window.setTimeout(() => {
+      stripTimer = 0;
+      strip();
+    }, 400);
+  };
+
+  debouncedStrip();
+  new MutationObserver(debouncedStrip).observe(document.documentElement, {
     childList: true,
     subtree: true,
   });
   let ticks = 0;
   const interval = setInterval(() => {
-    schedule();
-    if (++ticks > 40) clearInterval(interval);
-  }, 500);
+    debouncedStrip();
+    if (++ticks > 8) clearInterval(interval);
+  }, 800);
 })();

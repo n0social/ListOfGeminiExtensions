@@ -208,65 +208,10 @@
     }
   }
 
-  function onNavigate(event) {
-    if (!settings.enabled || !settings.splitAiMode) return;
-    if (globalThis.INSEARCH_isNavigateSplitActive?.()) return;
-    if (navigateSuppressed()) return;
-
-    const dest = event.destination?.url;
-    if (!dest) return;
-    let u;
-    try {
-      u = new URL(dest);
-    } catch {
-      return;
-    }
-    if (u.searchParams.get("udm") !== UDM) return;
-    if (u.hostname && !u.hostname.includes("google.")) return;
-    const currentUdm = new URL(location.href).searchParams.get("udm");
-    if (currentUdm === UDM) return;
-
-    globalThis.INSEARCH_ensureQueryOnUrl?.(u);
-    u.searchParams.set("insearch_split", "1");
-    const target = u.href;
-
-    suppressNavigate();
-    globalThis.__INSEARCH_aiPanelOpen = { url: target, mode: "navigate", at: Date.now() };
-
-    if (settings.splitStrategy === "iframe") {
-      if (event.canIntercept) event.preventDefault();
-      openAiModeInRightIframe(target);
-      return;
-    }
-
-    // Navigation API: intercept() and preventDefault() are mutually exclusive.
-    if (event.canIntercept && typeof event.intercept === "function") {
-      try {
-        event.intercept({
-          handler: () => event.navigation.navigate(target),
-        });
-        return;
-      } catch {
-        /* fall through to assign */
-      }
-    }
-
-    if (event.canIntercept) {
-      try {
-        event.preventDefault();
-      } catch {
-        /* already handled */
-      }
-    }
-    location.assign(target);
-  }
-
   function bind() {
     document.addEventListener("click", onClick, true);
     document.addEventListener("keydown", onEnterInOverview, true);
-    if (globalThis.navigation?.addEventListener) {
-      globalThis.navigation.addEventListener("navigate", onNavigate);
-    }
+    // Avoid Navigation API (NavigateEvent) — unstable with Google Search / can crash the tab.
 
     const bootQ = getQuery();
     if (bootQ) rememberQuery(bootQ);
