@@ -1,5 +1,5 @@
 /**
- * Optimistic hide in the SERP embed iframe only (html.insearch-serp-embed set by JS).
+ * Left column = web results only (no AI Overview / Ask anything).
  */
 html.insearch-serp-embed [data-async-type="folsrch"],
 html.insearch-serp-embed [id^="folsrch"],
@@ -17,5 +17,21 @@ html.insearch-serp-embed [role="tablist"] a[href*="udm=50"] {
 }
 
 html.insearch-serp-embed [aria-label*="AI Overview" i] {
+  display: none !important;
+}
+
+/* Keep "Ask anything" / chat composer on AI Mode (right), not in SERP embed */
+html.insearch-serp-embed textarea[placeholder*="Ask" i],
+html.insearch-serp-embed input[placeholder*="Ask" i],
+html.insearch-serp-embed [aria-label*="Ask anything" i],
+html.insearch-serp-embed [aria-label*="Ask a follow" i],
+html.insearch-serp-embed [data-subtree*="aim"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.insearch-serp-embed [class*="gwi4"],
+html.insearch-serp-embed .gwi4t {
   display: none !important;
 }

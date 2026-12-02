@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.7";
+  const BUILD = "0.6.8";
 
   const DEFAULTS = {
     enabled: true,
@@ -141,10 +141,32 @@
     }
 
     const frame = document.getElementById(SERP_FRAME);
+    const hostEl = document.getElementById(SERP_HOST);
     const target = buildSerpFrameUrl();
-    if (frame && target && !serpFrameTargetMatches(frame, target)) {
-      frame.src = target;
+
+    const markLoading = () => {
+      hostEl?.classList.add("insearch-serp-loading");
+      hostEl?.classList.remove("insearch-serp-ready");
+    };
+    const markReady = () => {
+      hostEl?.classList.remove("insearch-serp-loading");
+      hostEl?.classList.add("insearch-serp-ready");
+    };
+
+    if (frame && !frame.dataset.insearchLoadBound) {
+      frame.dataset.insearchLoadBound = "1";
+      frame.addEventListener("load", () => {
+        requestAnimationFrame(() => requestAnimationFrame(markReady));
+      });
     }
+
+    if (frame && target && !serpFrameTargetMatches(frame, target)) {
+      markLoading();
+      frame.src = target;
+    } else if (frame?.contentDocument?.readyState === "complete") {
+      markReady();
+    }
+
     if (frame) {
       globalThis.INSEARCH_wireFrameStrip?.(frame);
     }

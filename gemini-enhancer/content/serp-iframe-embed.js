@@ -51,6 +51,25 @@
     return true;
   }
 
+  function stripAskChrome() {
+    const selectors = [
+      'textarea[placeholder*="Ask" i]',
+      'input[placeholder*="Ask" i]',
+      '[aria-label*="Ask anything" i]',
+      '[aria-label*="Ask a follow" i]',
+      ".gwi4t",
+      "[class*='gwi4']",
+    ];
+    let n = 0;
+    for (const sel of selectors) {
+      for (const el of document.querySelectorAll(sel)) {
+        if (el.closest("#rso, .yuRUbf, #searchform")) continue;
+        if (hideEl(el)) n += 1;
+      }
+    }
+    return n;
+  }
+
   function strip() {
     let overviews = 0;
     let aiModeLinks = 0;
@@ -75,6 +94,7 @@
       if (hideEl(row)) aiModeLinks += 1;
     }
 
+    stripAskChrome();
     document.documentElement.classList.add("insearch-serp-embed");
     return overviews + aiModeLinks;
   }
