@@ -170,18 +170,14 @@ html.insearch-chat-nav-split [data-insearch-ask-right="panel"] {
   z-index: 3 !important;
 }
 
-/* Bottom “Ask anything” pill (often centered on viewport) → right column footer */
+/* Bottom composer: width set in JS (px) so it never bleeds past the viewport */
 html.insearch-chat-nav-split [data-insearch-ask-right="composer"] {
-  position: fixed !important;
-  left: var(--insearch-search-width) !important;
-  right: 0 !important;
-  width: auto !important;
-  max-width: none !important;
   top: auto !important;
   bottom: 0 !important;
   margin: 0 !important;
   transform: none !important;
   translate: none !important;
+  box-sizing: border-box !important;
   z-index: 10 !important;
 }
 

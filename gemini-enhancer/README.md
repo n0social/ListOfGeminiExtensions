@@ -31,12 +31,12 @@ python3 gemini-enhancer/scripts/generate-icon.py
 
 Outputs: `gemini-enhancer/icons/icon{16,48,128}.png`, `store-assets/insearch-chat-store-{128,512}.png`.
 
-## Download (v0.6.0.6)
+## Download (v0.6.0.7)
 
-**[gemini-enhancer-v0.6.0.6.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.6.zip)**
+**[gemini-enhancer-v0.6.0.7.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.7.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.6.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.7.zip
 ```
 
 **Quick check:** `node scripts/run-insearch-debug.mjs` from repo root (fixture tests, no Google account).

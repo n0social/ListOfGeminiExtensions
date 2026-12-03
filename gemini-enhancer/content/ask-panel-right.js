@@ -96,15 +96,43 @@
     el.style.setProperty("z-index", "3", "important");
   }
 
+  function fixedOffsetParent(el) {
+    let node = el.parentElement;
+    while (node && node !== document.documentElement) {
+      const s = getComputedStyle(node);
+      if (
+        s.transform !== "none" ||
+        s.translate !== "none" ||
+        s.filter !== "none" ||
+        s.perspective !== "none" ||
+        (s.willChange && s.willChange.includes("transform"))
+      ) {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function bleedsViewport(el) {
+    const r = el.getBoundingClientRect();
+    return r.right > window.innerWidth - 4 || r.left < aiColumnLeftPx() - 8;
+  }
+
   function pinBottomComposer(el) {
     if (!el || el.getAttribute?.(MARK)) return;
     if (inSerpFrame(el)) return;
+
+    const splitPx = aiColumnLeftPx();
+    const vw = window.innerWidth;
+    const pad = 16;
+    const colWidth = Math.max(200, vw - splitPx);
+    const cb = fixedOffsetParent(el);
+    const cbLeft = cb ? cb.getBoundingClientRect().left : splitPx;
+    const useColumnBox = cb && cbLeft >= splitPx - 12;
+
     el.setAttribute(MARK, MARK_COMPOSER);
     el.style.setProperty("position", "fixed", "important");
-    el.style.setProperty("left", "var(--insearch-search-width)", "important");
-    el.style.setProperty("right", "0", "important");
-    el.style.setProperty("width", "auto", "important");
-    el.style.setProperty("max-width", "none", "important");
     el.style.setProperty("margin", "0", "important");
     el.style.setProperty("top", "auto", "important");
     el.style.setProperty("bottom", "0", "important");
@@ -114,6 +142,23 @@
     el.style.setProperty("translate", "none", "important");
     el.style.setProperty("z-index", "10", "important");
     el.style.setProperty("box-sizing", "border-box", "important");
+
+    if (useColumnBox) {
+      const cw = cb.getBoundingClientRect().width;
+      const leftPx = cbLeft + pad;
+      const w = Math.max(120, cw - pad * 2);
+      el.style.setProperty("left", `${leftPx}px`, "important");
+      el.style.setProperty("width", `${w}px`, "important");
+      el.style.setProperty("max-width", `${w}px`, "important");
+      el.style.setProperty("right", "auto", "important");
+    } else {
+      const leftPx = splitPx + pad;
+      const w = Math.max(120, colWidth - pad * 2);
+      el.style.setProperty("left", `${leftPx}px`, "important");
+      el.style.setProperty("width", `${w}px`, "important");
+      el.style.setProperty("max-width", `${w}px`, "important");
+      el.style.setProperty("right", "auto", "important");
+    }
   }
 
   function walkForAsk(root, visit) {
@@ -169,7 +214,7 @@
     const addComposer = (node) => {
       const root = climbComposerRoot(node);
       if (!root || pinned.has(root) || inSerpFrame(root)) return;
-      if (!misplacedComposer(root)) return;
+      if (!misplacedComposer(root) && !bleedsViewport(root)) return;
       pinBottomComposer(root);
       pinned.add(root);
     };
@@ -186,7 +231,7 @@
       if (inSerpFrame(el) || pinned.has(el)) continue;
       if (!isBottomComposer(el)) continue;
       if (!looksLikeAskField(el) && !el.querySelector(ASK_SELECTORS)) continue;
-      if (!misplacedComposer(el)) continue;
+      if (!misplacedComposer(el) && !bleedsViewport(el)) continue;
       pinBottomComposer(el);
       pinned.add(el);
     }

@@ -180,6 +180,16 @@ async function main() {
         `nav-split: Ask composer center ${askPanel.barCenter} still too far left`,
       );
     }
+    const bleed = await page.evaluate(() => {
+      const bar = document.querySelector("#bottom-ask, [data-insearch-ask-right='composer']");
+      const r = bar?.getBoundingClientRect();
+      const vw = window.innerWidth;
+      return r ? { right: Math.round(r.right), vw, ok: r.right <= vw + 2 } : { ok: true };
+    });
+    report.navSplitFixture.askBleed = bleed;
+    if (bleed.ok === false) {
+      report.failures.push(`nav-split: Ask composer bleeds off page (right=${bleed.right} vw=${bleed.vw})`);
+    }
 
     if (!serpHost.host) {
       report.failures.push("nav-split: missing #insearch-serp-frame-host");
