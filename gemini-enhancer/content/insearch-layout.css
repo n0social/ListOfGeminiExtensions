@@ -156,8 +156,8 @@ html.insearch-chat-nav-split [class*="gwi4"] {
   box-sizing: border-box !important;
 }
 
-/* Google pins the agent / Ask composer fixed on the viewport’s left edge */
-html.insearch-chat-nav-split [data-insearch-ask-right="1"] {
+/* Full-height agent rail → right column */
+html.insearch-chat-nav-split [data-insearch-ask-right="panel"] {
   position: fixed !important;
   left: var(--insearch-search-width) !important;
   right: 0 !important;
@@ -166,7 +166,23 @@ html.insearch-chat-nav-split [data-insearch-ask-right="1"] {
   margin-left: 0 !important;
   top: 0 !important;
   bottom: 0 !important;
+  transform: none !important;
   z-index: 3 !important;
+}
+
+/* Bottom “Ask anything” pill (often centered on viewport) → right column footer */
+html.insearch-chat-nav-split [data-insearch-ask-right="composer"] {
+  position: fixed !important;
+  left: var(--insearch-search-width) !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  top: auto !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  z-index: 10 !important;
 }
 
 #insearch-serp-frame {

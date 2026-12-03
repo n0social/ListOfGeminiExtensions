@@ -38,12 +38,25 @@
     </form>
     <div id="rcnt">
       <div id="center_col" aria-label="AI Mode">
-        <div id="ai-main" class="gwi4t">
-          <h1>AI Mode Conversation: test query</h1>
+        <div id="ai-chat" style="position:fixed;right:0;top:80px;width:38%;padding:16px;">
+          <p>AI Mode Conversation: test query</p>
           <p>Test received. Everything is working properly.</p>
-          <div class="composer" aria-label="AI Mode">
-            <textarea placeholder="Ask anything">follow up</textarea>
-          </div>
+        </div>
+        <div
+          id="bottom-ask"
+          class="gwi4t"
+          style="
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 420px;
+            padding: 12px 20px;
+            background: #303134;
+            border-radius: 28px;
+          "
+        >
+          <input type="text" placeholder="Ask anything" aria-label="Ask anything" />
         </div>
       </div>
     </div>

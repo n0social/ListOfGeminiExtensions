@@ -1,10 +1,13 @@
 /**
- * Navigate split: move Ask anything / gwi4 agent rail into the right column only.
+ * Navigate split: move Ask anything / agent UI into the right AI column.
+ * Handles left-fixed rails AND bottom-center composer bars.
  */
 (() => {
   if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
 
   const MARK = "data-insearch-ask-right";
+  const MARK_COMPOSER = "composer";
+  const MARK_PANEL = "panel";
 
   const ASK_SELECTORS = [
     'textarea[placeholder*="Ask" i]',
@@ -12,9 +15,10 @@
     '[aria-label*="Ask anything" i]',
     '[aria-label*="Ask a follow" i]',
     '[contenteditable="true"][aria-label*="Ask" i]',
+    '[placeholder*="Ask anything" i]',
   ].join(", ");
 
-  function searchLeftPx() {
+  function aiColumnLeftPx() {
     const raw = getComputedStyle(document.documentElement).getPropertyValue(
       "--insearch-search-width",
     );
@@ -25,72 +29,194 @@
     return window.innerWidth * 0.6;
   }
 
-  function inLeftColumn(el) {
+  function inSerpFrame(el) {
+    return Boolean(el?.closest?.("#insearch-serp-frame-host, #insearch-serp-frame"));
+  }
+
+  function looksLikeAskField(el) {
+    if (!el?.matches) return false;
+    if (el.matches(ASK_SELECTORS)) return true;
+    const parts = [el.getAttribute("placeholder"), el.getAttribute("aria-label"), el.textContent]
+      .filter(Boolean)
+      .join(" ");
+    return /ask\s+anything/i.test(parts);
+  }
+
+  function isBottomComposer(el) {
     const r = el.getBoundingClientRect();
-    return r.width > 40 && r.left < searchLeftPx() - 24;
+    const vh = window.innerHeight || 800;
+    return r.height > 0 && r.height < 220 && r.bottom >= vh - 140 && r.width >= 120;
   }
 
-  function panelFor(el) {
-    return (
-      el.closest(".gwi4t, [class*='gwi4']") ||
-      el.closest("#center_col > div, #rcnt > div > div, aside, section[aria-label*='AI' i]")
-    );
+  /** Bar is anchored in the left/center of the viewport, not in the AI column. */
+  function misplacedComposer(el) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 80 || r.height < 24) return false;
+    const split = aiColumnLeftPx();
+    const cx = r.left + r.width / 2;
+    if (isBottomComposer(el)) {
+      return cx < split + r.width * 0.35 || r.right <= split + 48;
+    }
+    return r.left < split - 24;
   }
 
-  function pinToRightColumn(el) {
+  function climbComposerRoot(start) {
+    let el = start;
+    let root = start;
+    const vh = window.innerHeight || 800;
+    for (let i = 0; i < 10 && el?.parentElement; i++) {
+      const parent = el.parentElement;
+      if (inSerpFrame(parent)) break;
+      const r = parent.getBoundingClientRect();
+      const st = getComputedStyle(parent);
+      if (r.height > vh * 0.85 && !isBottomComposer(parent)) break;
+      if (isBottomComposer(parent) || st.position === "fixed" || st.position === "sticky") {
+        root = parent;
+      }
+      if (parent === document.body || parent.id === "rcnt") break;
+      el = parent;
+    }
+    return root;
+  }
+
+  function pinFullPanel(el) {
     if (!el || el.getAttribute?.(MARK)) return;
-    if (el.closest("#insearch-serp-frame-host, #insearch-serp-frame")) return;
-    el.setAttribute(MARK, "1");
+    if (inSerpFrame(el)) return;
+    el.setAttribute(MARK, MARK_PANEL);
     el.style.setProperty("position", "fixed", "important");
     el.style.setProperty("left", "var(--insearch-search-width)", "important");
     el.style.setProperty("right", "0", "important");
     el.style.setProperty("width", "var(--insearch-ai-width)", "important");
     el.style.setProperty("max-width", "var(--insearch-ai-width)", "important");
     el.style.setProperty("margin-left", "0", "important");
-    el.style.setProperty("margin-right", "0", "important");
     el.style.setProperty("top", "0", "important");
     el.style.setProperty("bottom", "0", "important");
-    el.style.setProperty("height", "auto", "important");
     el.style.setProperty("min-height", "100dvh", "important");
-    el.style.setProperty("box-sizing", "border-box", "important");
+    el.style.setProperty("transform", "none", "important");
     el.style.setProperty("z-index", "3", "important");
+  }
+
+  function pinBottomComposer(el) {
+    if (!el || el.getAttribute?.(MARK)) return;
+    if (inSerpFrame(el)) return;
+    el.setAttribute(MARK, MARK_COMPOSER);
+    el.style.setProperty("position", "fixed", "important");
+    el.style.setProperty("left", "var(--insearch-search-width)", "important");
+    el.style.setProperty("right", "0", "important");
+    el.style.setProperty("width", "auto", "important");
+    el.style.setProperty("max-width", "none", "important");
+    el.style.setProperty("margin", "0", "important");
+    el.style.setProperty("top", "auto", "important");
+    el.style.setProperty("bottom", "0", "important");
+    el.style.setProperty("min-height", "unset", "important");
+    el.style.setProperty("height", "auto", "important");
+    el.style.setProperty("transform", "none", "important");
+    el.style.setProperty("translate", "none", "important");
+    el.style.setProperty("z-index", "10", "important");
+    el.style.setProperty("box-sizing", "border-box", "important");
+  }
+
+  function walkForAsk(root, visit) {
+    const stack = [root];
+    while (stack.length) {
+      const node = stack.pop();
+      if (node?.nodeType !== 1) continue;
+      visit(node);
+      if (node.shadowRoot) stack.push(node.shadowRoot);
+      for (const child of node.children || []) stack.push(child);
+    }
+  }
+
+  function clearPins() {
+    for (const el of document.querySelectorAll(`[${MARK}]`)) {
+      el.removeAttribute(MARK);
+      for (const prop of [
+        "position",
+        "left",
+        "right",
+        "width",
+        "max-width",
+        "margin",
+        "margin-left",
+        "top",
+        "bottom",
+        "min-height",
+        "height",
+        "transform",
+        "translate",
+        "z-index",
+      ]) {
+        el.style.removeProperty(prop);
+      }
+    }
   }
 
   function repositionAskPanel() {
     if (!globalThis.INSEARCH_isNavigateSplitActive?.()) {
-      document.querySelectorAll(`[${MARK}]`).forEach((el) => {
-        el.removeAttribute(MARK);
-        el.style.removeProperty("position");
-        el.style.removeProperty("left");
-        el.style.removeProperty("right");
-        el.style.removeProperty("width");
-        el.style.removeProperty("max-width");
-        el.style.removeProperty("margin-left");
-        el.style.removeProperty("top");
-        el.style.removeProperty("bottom");
-        el.style.removeProperty("min-height");
-        el.style.removeProperty("z-index");
-      });
+      clearPins();
       return;
     }
 
     const pinned = new Set();
+
     for (const el of document.querySelectorAll(".gwi4t, [class*='gwi4']")) {
-      if (inLeftColumn(el)) {
-        pinToRightColumn(el);
+      if (misplacedComposer(el) && !isBottomComposer(el)) {
+        pinFullPanel(el);
         pinned.add(el);
       }
     }
 
-    for (const ask of document.querySelectorAll(ASK_SELECTORS)) {
-      if (ask.closest("#insearch-serp-frame-host, #insearch-serp-frame")) continue;
-      const panel = panelFor(ask);
-      if (panel && inLeftColumn(panel) && !pinned.has(panel)) {
-        pinToRightColumn(panel);
-        pinned.add(panel);
-      }
+    const addComposer = (node) => {
+      const root = climbComposerRoot(node);
+      if (!root || pinned.has(root) || inSerpFrame(root)) return;
+      if (!misplacedComposer(root)) return;
+      pinBottomComposer(root);
+      pinned.add(root);
+    };
+
+    walkForAsk(document.body, (node) => {
+      if (looksLikeAskField(node)) addComposer(node);
+    });
+
+    for (const node of document.querySelectorAll(ASK_SELECTORS)) {
+      addComposer(node);
+    }
+
+    for (const el of document.querySelectorAll("div, form, footer, section")) {
+      if (inSerpFrame(el) || pinned.has(el)) continue;
+      if (!isBottomComposer(el)) continue;
+      if (!looksLikeAskField(el) && !el.querySelector(ASK_SELECTORS)) continue;
+      if (!misplacedComposer(el)) continue;
+      pinBottomComposer(el);
+      pinned.add(el);
     }
   }
 
-  globalThis.INSEARCH_repositionAskPanel = repositionAskPanel;
+  let watchObs = null;
+  let debounce = 0;
+
+  function scheduleReposition() {
+    repositionAskPanel();
+    if (!globalThis.INSEARCH_isNavigateSplitActive?.()) {
+      watchObs?.disconnect();
+      watchObs = null;
+      return;
+    }
+    if (watchObs) return;
+    watchObs = new MutationObserver(() => {
+      if (debounce) return;
+      debounce = window.setTimeout(() => {
+        debounce = 0;
+        repositionAskPanel();
+      }, 280);
+    });
+    watchObs.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class"],
+    });
+  }
+
+  globalThis.INSEARCH_repositionAskPanel = scheduleReposition;
 })();

@@ -155,23 +155,29 @@ async function main() {
     });
     report.navSplitFixture.serpPanel = serpHost;
     const askPanel = await page.evaluate(() => {
-      const ai = document.querySelector("#ai-main, .gwi4t");
-      const ta = document.querySelector('textarea[placeholder*="Ask" i]');
-      const r = ai?.getBoundingClientRect();
-      const tr = ta?.getBoundingClientRect();
+      const bar = document.querySelector("#bottom-ask, [data-insearch-ask-right='composer']");
+      const input = document.querySelector('input[placeholder*="Ask" i], textarea[placeholder*="Ask" i]');
+      const r = bar?.getBoundingClientRect();
+      const ir = input?.getBoundingClientRect();
       const vw = window.innerWidth;
       const expectLeft = vw * 0.6;
       return {
-        pinned: ai?.getAttribute?.("data-insearch-ask-right") === "1",
-        panelLeft: r ? Math.round(r.left) : null,
-        composerLeft: tr ? Math.round(tr.left) : null,
+        pinned: bar?.getAttribute?.("data-insearch-ask-right") === "composer",
+        barLeft: r ? Math.round(r.left) : null,
+        barCenter: r ? Math.round(r.left + r.width / 2) : null,
+        inputLeft: ir ? Math.round(ir.left) : null,
         expectLeft: Math.round(expectLeft),
       };
     });
     report.navSplitFixture.askPanel = askPanel;
-    if (askPanel.panelLeft != null && askPanel.panelLeft < askPanel.expectLeft - 40) {
+    if (askPanel.barLeft != null && askPanel.barLeft < askPanel.expectLeft - 32) {
       report.failures.push(
-        `nav-split: Ask panel left ${askPanel.panelLeft} not in right column (>= ~${askPanel.expectLeft})`,
+        `nav-split: Ask composer left ${askPanel.barLeft} not in right column (>= ~${askPanel.expectLeft})`,
+      );
+    }
+    if (askPanel.barCenter != null && askPanel.barCenter < askPanel.expectLeft + 80) {
+      report.failures.push(
+        `nav-split: Ask composer center ${askPanel.barCenter} still too far left`,
       );
     }
 
