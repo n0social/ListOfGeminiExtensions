@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.0.13";
+  const BUILD = "0.6.0.14";
 
   const DEFAULTS = {
     enabled: true,
@@ -293,9 +293,10 @@
     }
     applyRootVars();
     syncSplitClasses();
-    globalThis.INSEARCH_repositionAskPanel?.();
     globalThis.INSEARCH_hideAiModeFilterNav?.();
     globalThis.INSEARCH_syncSplitSidebar?.();
+    globalThis.INSEARCH_syncViewportSplit?.();
+    globalThis.INSEARCH_repositionAskPanel?.();
     paintDebug();
     if (isNavigateSplit() && layoutObserver) {
       globalThis.setTimeout(() => {

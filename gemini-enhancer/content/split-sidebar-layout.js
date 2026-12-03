@@ -130,8 +130,9 @@
       window.addEventListener(
         "resize",
         () => {
-          if (!sidebarOpen()) return;
-          if (latchedOpenPx) commit(latchedOpenPx);
+          if (sidebarOpen() && latchedOpenPx) commit(latchedOpenPx);
+          globalThis.INSEARCH_syncViewportSplit?.();
+          globalThis.INSEARCH_repositionAskPanel?.();
         },
         { passive: true },
       );

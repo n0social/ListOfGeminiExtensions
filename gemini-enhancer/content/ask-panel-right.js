@@ -18,15 +18,26 @@
     '[placeholder*="Ask anything" i]',
   ].join(", ");
 
+  function viewportWidthPx() {
+    return globalThis.INSEARCH_viewportWidthPx?.() ?? window.innerWidth;
+  }
+
   function aiColumnLeftPx() {
+    const pxVar = getComputedStyle(document.documentElement).getPropertyValue(
+      "--insearch-split-left-px",
+    );
+    const splitPx = parseFloat(pxVar);
+    if (Number.isFinite(splitPx) && splitPx > 0) return splitPx;
+
     const raw = getComputedStyle(document.documentElement).getPropertyValue(
       "--insearch-search-width",
     );
     const v = parseFloat(raw);
+    const vw = viewportWidthPx();
     if (Number.isFinite(v) && raw.includes("vw")) {
-      return (window.innerWidth * v) / 100;
+      return (vw * v) / 100;
     }
-    return window.innerWidth * 0.6;
+    return vw * 0.6;
   }
 
   function inSerpFrame(el) {
@@ -184,15 +195,17 @@
 
   function bleedsViewport(el) {
     const r = el.getBoundingClientRect();
-    return r.right > window.innerWidth - 4 || r.left < aiColumnLeftPx() - 8;
+    const vw = viewportWidthPx();
+    const splitPx = aiColumnLeftPx();
+    return r.right > vw - 4 || r.left < splitPx - 8;
   }
 
   function pinBottomComposer(el) {
-    if (!el || el.getAttribute?.(MARK)) return;
+    if (!el) return;
     if (inSerpFrame(el)) return;
 
     const splitPx = aiColumnLeftPx();
-    const vw = window.innerWidth;
+    const vw = viewportWidthPx();
     const pad = 16;
     const colWidth = Math.max(200, vw - splitPx);
     const cb = fixedOffsetParent(el);
@@ -211,17 +224,22 @@
     el.style.setProperty("z-index", "10", "important");
     el.style.setProperty("box-sizing", "border-box", "important");
 
+    const colRight = vw - pad;
     if (useColumnBox) {
-      const cw = cb.getBoundingClientRect().width;
-      const leftPx = cbLeft + pad;
-      const w = Math.max(120, cw - pad * 2);
+      let leftPx = Math.max(splitPx + pad, cbLeft + pad);
+      let rightBound = Math.min(colRight, cbLeft + cb.getBoundingClientRect().width - pad);
+      if (rightBound <= leftPx) {
+        leftPx = splitPx + pad;
+        rightBound = colRight;
+      }
+      const w = Math.max(120, rightBound - leftPx);
       el.style.setProperty("left", `${leftPx}px`, "important");
       el.style.setProperty("width", `${w}px`, "important");
       el.style.setProperty("max-width", `${w}px`, "important");
       el.style.setProperty("right", "auto", "important");
     } else {
       const leftPx = splitPx + pad;
-      const w = Math.max(120, colWidth - pad * 2);
+      const w = Math.max(120, Math.min(colWidth - pad * 2, colRight - leftPx));
       el.style.setProperty("left", `${leftPx}px`, "important");
       el.style.setProperty("width", `${w}px`, "important");
       el.style.setProperty("max-width", `${w}px`, "important");
@@ -272,6 +290,11 @@
     }
 
     const pinned = new Set();
+
+    for (const el of document.querySelectorAll(`[${MARK}="${MARK_COMPOSER}"]`)) {
+      pinBottomComposer(el);
+      pinned.add(el);
+    }
 
     for (const el of document.querySelectorAll(".gwi4t, [class*='gwi4']")) {
       if (misplacedComposer(el) && !isBottomComposer(el)) {

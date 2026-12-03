@@ -6,6 +6,8 @@ html.insearch-chat {
   --insearch-search-width: 60vw;
   --insearch-ai-width: 40vw;
   --insearch-sidebar-width: 0px;
+  --insearch-vv-width: 100vw;
+  --insearch-split-left-px: 60vw;
 }
 
 html.insearch-chat body {
@@ -90,8 +92,12 @@ html.insearch-chat-nav-split #insearch-serp-frame-host {
   right: auto !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: calc(var(--insearch-search-width) - var(--insearch-sidebar-width, 0px)) !important;
-  max-width: calc(var(--insearch-search-width) - var(--insearch-sidebar-width, 0px)) !important;
+  width: calc(
+    var(--insearch-split-left-px) - var(--insearch-sidebar-width, 0px)
+  ) !important;
+  max-width: calc(
+    var(--insearch-split-left-px) - var(--insearch-sidebar-width, 0px)
+  ) !important;
   transition:
     opacity 0.42s ease,
     transform 0.42s ease,
@@ -142,10 +148,18 @@ html.insearch-chat-nav-split #insearch-serp-frame-host.insearch-serp-loading::be
 html.insearch-chat-nav-split #rcnt,
 html.insearch-chat-nav-split #cnt,
 html.insearch-chat-nav-split #center_col {
-  margin-left: var(--insearch-search-width) !important;
-  width: var(--insearch-ai-width) !important;
-  max-width: var(--insearch-ai-width) !important;
+  margin-left: var(--insearch-split-left-px) !important;
+  width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
+  max-width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
   box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+html.insearch-chat-nav-split .WzWwpc[role="main"],
+html.insearch-chat-nav-split [data-xid="Lr04i"] {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
 }
 
 /* Single offset on #center_col — do not add a second margin on gwi4 (double-push bug) */
@@ -160,10 +174,10 @@ html.insearch-chat-nav-split [class*="gwi4"] {
 /* Full-height agent rail → right column */
 html.insearch-chat-nav-split [data-insearch-ask-right="panel"] {
   position: fixed !important;
-  left: var(--insearch-search-width) !important;
-  right: 0 !important;
-  width: var(--insearch-ai-width) !important;
-  max-width: var(--insearch-ai-width) !important;
+  left: var(--insearch-split-left-px) !important;
+  right: auto !important;
+  width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
+  max-width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
   margin-left: 0 !important;
   top: 0 !important;
   bottom: 0 !important;
