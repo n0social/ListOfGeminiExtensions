@@ -7,6 +7,7 @@
 
   const MARK = "data-insearch-ask-right";
   const MARK_COMPOSER = "composer";
+  const MARK_PANEL = "panel";
 
   const ASK_SELECTORS = [
     'textarea[placeholder*="Ask" i]',
@@ -47,26 +48,6 @@
     return r.height > 0 && r.height < 220 && r.bottom >= vh - 140 && r.width >= 120;
   }
 
-  /** Gemini thread list rail (New thread / Recent) — never reparent or restyle. */
-  function isThreadSidebar(el) {
-    if (!el?.getBoundingClientRect) return false;
-    const r = el.getBoundingClientRect();
-    const vh = window.innerHeight || 800;
-    const split = aiColumnLeftPx();
-    if (r.width <= 0) return false;
-    const sample =
-      [el.getAttribute("aria-label"), el.getAttribute("role"), el.textContent]
-        .filter(Boolean)
-        .join(" ")
-        .slice(0, 2500) || "";
-    const hasNav =
-      /new\s+thread|search\s+threads|notebooks|\brecent\b|settings/i.test(sample) &&
-      !looksLikeAskField(el) &&
-      !el.querySelector(ASK_SELECTORS);
-    if (hasNav && r.left < split * 0.92) return true;
-    return r.width <= 340 && r.left < 96 && r.height >= vh * 0.35;
-  }
-
   /** Bar is anchored in the left/center of the viewport, not in the AI column. */
   function misplacedComposer(el) {
     const r = el.getBoundingClientRect();
@@ -86,7 +67,6 @@
     for (let i = 0; i < 10 && el?.parentElement; i++) {
       const parent = el.parentElement;
       if (inSerpFrame(parent)) break;
-      if (isThreadSidebar(parent)) break;
       const r = parent.getBoundingClientRect();
       const st = getComputedStyle(parent);
       if (r.height > vh * 0.85 && !isBottomComposer(parent)) break;
@@ -99,10 +79,21 @@
     return root;
   }
 
-  function styleComposerSurfaceOnly(el) {
-    el.style.setProperty("background", "transparent", "important");
-    el.style.setProperty("background-color", "transparent", "important");
-    el.style.setProperty("box-shadow", "none", "important");
+  function pinFullPanel(el) {
+    if (!el || el.getAttribute?.(MARK)) return;
+    if (inSerpFrame(el)) return;
+    el.setAttribute(MARK, MARK_PANEL);
+    el.style.setProperty("position", "fixed", "important");
+    el.style.setProperty("left", "var(--insearch-search-width)", "important");
+    el.style.setProperty("right", "0", "important");
+    el.style.setProperty("width", "var(--insearch-ai-width)", "important");
+    el.style.setProperty("max-width", "var(--insearch-ai-width)", "important");
+    el.style.setProperty("margin-left", "0", "important");
+    el.style.setProperty("top", "0", "important");
+    el.style.setProperty("bottom", "0", "important");
+    el.style.setProperty("min-height", "100dvh", "important");
+    el.style.setProperty("transform", "none", "important");
+    el.style.setProperty("z-index", "3", "important");
   }
 
   function fixedOffsetParent(el) {
@@ -168,7 +159,6 @@
       el.style.setProperty("max-width", `${w}px`, "important");
       el.style.setProperty("right", "auto", "important");
     }
-    styleComposerSurfaceOnly(el);
   }
 
   function walkForAsk(root, visit) {
@@ -200,9 +190,6 @@
         "transform",
         "translate",
         "z-index",
-        "background",
-        "background-color",
-        "box-shadow",
       ]) {
         el.style.removeProperty(prop);
       }
@@ -217,12 +204,16 @@
 
     const pinned = new Set();
 
+    for (const el of document.querySelectorAll(".gwi4t, [class*='gwi4']")) {
+      if (misplacedComposer(el) && !isBottomComposer(el)) {
+        pinFullPanel(el);
+        pinned.add(el);
+      }
+    }
+
     const addComposer = (node) => {
       const root = climbComposerRoot(node);
-      if (!root || pinned.has(root) || inSerpFrame(root) || isThreadSidebar(root)) return;
-      if (!isBottomComposer(root) && !looksLikeAskField(root) && !root.querySelector(ASK_SELECTORS)) {
-        return;
-      }
+      if (!root || pinned.has(root) || inSerpFrame(root)) return;
       if (!misplacedComposer(root) && !bleedsViewport(root)) return;
       pinBottomComposer(root);
       pinned.add(root);
@@ -237,7 +228,7 @@
     }
 
     for (const el of document.querySelectorAll("div, form, footer, section")) {
-      if (inSerpFrame(el) || pinned.has(el) || isThreadSidebar(el)) continue;
+      if (inSerpFrame(el) || pinned.has(el)) continue;
       if (!isBottomComposer(el)) continue;
       if (!looksLikeAskField(el) && !el.querySelector(ASK_SELECTORS)) continue;
       if (!misplacedComposer(el) && !bleedsViewport(el)) continue;
