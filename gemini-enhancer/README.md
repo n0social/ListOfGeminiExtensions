@@ -23,7 +23,7 @@ Releases use **`0.6.0.N`** (e.g. `0.6.0.1`, `0.6.0.2`). Bump the patch segment i
 
 ### Store icon
 
-**Split layout** — web links (left) + AI spark (right). Procedural icon (not Google-branded):
+**Split layout** — web links (left) + AI spark (right). Palette uses Gemini-style blues/violets (`#4285F4`, `#9B72F2`) on a dark gradient. Procedural icon (not official Google artwork):
 
 ```bash
 python3 gemini-enhancer/scripts/generate-icon.py
@@ -31,12 +31,12 @@ python3 gemini-enhancer/scripts/generate-icon.py
 
 Outputs: `gemini-enhancer/icons/icon{16,48,128}.png`, `store-assets/insearch-chat-store-{128,512}.png`.
 
-## Download (v0.6.0.13)
+## Download (v0.6.0.15)
 
-**[gemini-enhancer-v0.6.0.13.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.13.zip)**
+**[gemini-enhancer-v0.6.0.15.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.15.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.13.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.15.zip
 ```
 
 **Quick check:** `node scripts/run-insearch-debug.mjs` from repo root (fixture tests, no Google account).

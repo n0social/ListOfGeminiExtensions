@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemini Enhancer Tool - Insearch Chat",
-  "version": "0.6.0.13",
+  "version": "0.6.0.15",
   "description": "Keep bacon-style web results on the left; AI Overview \"Ask anything\" opens AI Mode in a right panel—one Search page.",
   "permissions": ["storage"],
   "action": {
@@ -42,6 +42,7 @@
         "content/ask-panel-right.js",
         "content/ai-mode-nav-hide.js",
         "content/split-sidebar-layout.js",
+        "content/split-viewport-layout.js",
         "content/gemini-dock.js",
         "content/ai-mode-panel.js",
         "content/serp-strip.js",
