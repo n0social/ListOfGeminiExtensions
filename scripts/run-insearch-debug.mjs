@@ -20,7 +20,6 @@ const SCRIPT_ORDER = [
   "content/frame-guard.js",
   "content/insearch-core.js",
   "content/overview-detect.js",
-  "content/ai-mode-chrome.js",
   "content/gemini-dock.js",
   "content/ai-mode-panel.js",
   "content/serp-strip.js",
@@ -53,7 +52,6 @@ const chromeMock = `
 
 async function injectScripts(page) {
   await page.addStyleTag({ path: path.join(GE, "content/insearch-layout.css") });
-  await page.addStyleTag({ path: path.join(GE, "content/ai-mode-chrome.css") });
   await page.addScriptTag({ content: chromeMock });
   for (const file of SCRIPT_ORDER) {
     await page.addScriptTag({ path: path.join(GE, file) });

@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.0.4";
+  const BUILD = "0.6.0.3";
 
   const DEFAULTS = {
     enabled: true,
@@ -293,7 +293,6 @@
     }
     applyRootVars();
     syncSplitClasses();
-    globalThis.INSEARCH_applyAiModeChrome?.();
     paintDebug();
     if (isNavigateSplit() && layoutObserver) {
       globalThis.setTimeout(() => {

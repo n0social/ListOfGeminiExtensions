@@ -18,7 +18,6 @@
 | ----- | -------- |
 | **`ai-overview-bridge.js`** | Intercepts **Ask anything** / AI Overview actions; default (**v0.6.0**) navigates to **`udm=50&insearch_split=1`** so AI Mode is the **top-level page** (full UI), with classic web results in a **left iframe**. |
 | **`ai-mode-panel.js` + layout** | If Google already shows an AI agent rail, **pins it on the right** and clears the left offset. |
-| **`ai-mode-chrome.css/js`** | On navigate split: hide All/Images/Video/News tabs on the AI column, **#171717** background, remove grey composer cards, fix double `gwi4` offset so Ask anything sits in the chat column. |
 | **Left column** | Keeps `#rso` / organic results visible; does not remove the AI Overview unless you use AiRemover separately. |
 
 ### Popup toggles
