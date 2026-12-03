@@ -1,0 +1,20 @@
+/**
+ * Navigate split (main frame = AI Mode): hide classic Search tab row
+ * (AI Mode / All / Images / Videos / News / More). Left SERP is in iframe.
+ */
+html.insearch-chat-nav-split [data-st-cnt="fb"],
+html.insearch-chat-nav-split [data-st-tgt="fb"],
+html.insearch-chat-nav-split .GG4mbd[role="navigation"],
+html.insearch-chat-nav-split .FSUH7d[data-st-cnt="fb"],
+html.insearch-chat-nav-split .Fgyi2e.rZj61[data-st-cnt="fb"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
