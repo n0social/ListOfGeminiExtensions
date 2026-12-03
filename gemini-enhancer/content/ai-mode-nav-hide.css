@@ -18,3 +18,31 @@ html.insearch-chat-nav-split .Fgyi2e.rZj61[data-st-cnt="fb"] {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* AI Mode top chrome shell (tabs + history toolbar host) */
+html.insearch-chat-nav-split div[jsname="oEQ3x"],
+html.insearch-chat-nav-split .DZ13He.YNk70c.EjQTId,
+html.insearch-chat-nav-split .P3mIxe.Hw60ud {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Composer footer scrim / grey underlay (#22242A band) */
+html.insearch-chat-nav-split div.Zze5V[aria-hidden="true"],
+html.insearch-chat-nav-split [data-insearch-nav-hidden="1"].Zze5V {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+}

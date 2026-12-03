@@ -11,6 +11,10 @@
     '[data-st-tgt="fb"]',
     '.GG4mbd[role="navigation"]',
     '.Fgyi2e.rZj61[data-st-cnt="fb"]',
+    'div[jsname="oEQ3x"]',
+    '.DZ13He.YNk70c.EjQTId',
+    '.P3mIxe.Hw60ud',
+    'div.Zze5V[aria-hidden="true"]',
   ];
 
   const CLASSIC_TAB = /^(all|images|videos|news|maps|shopping|books|flights|finance)$/i;
