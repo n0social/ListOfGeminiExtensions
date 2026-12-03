@@ -20,6 +20,7 @@ const SCRIPT_ORDER = [
   "content/frame-guard.js",
   "content/insearch-core.js",
   "content/overview-detect.js",
+  "content/ask-panel-right.js",
   "content/gemini-dock.js",
   "content/ai-mode-panel.js",
   "content/serp-strip.js",
@@ -153,6 +154,27 @@ async function main() {
       };
     });
     report.navSplitFixture.serpPanel = serpHost;
+    const askPanel = await page.evaluate(() => {
+      const ai = document.querySelector("#ai-main, .gwi4t");
+      const ta = document.querySelector('textarea[placeholder*="Ask" i]');
+      const r = ai?.getBoundingClientRect();
+      const tr = ta?.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const expectLeft = vw * 0.6;
+      return {
+        pinned: ai?.getAttribute?.("data-insearch-ask-right") === "1",
+        panelLeft: r ? Math.round(r.left) : null,
+        composerLeft: tr ? Math.round(tr.left) : null,
+        expectLeft: Math.round(expectLeft),
+      };
+    });
+    report.navSplitFixture.askPanel = askPanel;
+    if (askPanel.panelLeft != null && askPanel.panelLeft < askPanel.expectLeft - 40) {
+      report.failures.push(
+        `nav-split: Ask panel left ${askPanel.panelLeft} not in right column (>= ~${askPanel.expectLeft})`,
+      );
+    }
+
     if (!serpHost.host) {
       report.failures.push("nav-split: missing #insearch-serp-frame-host");
     }

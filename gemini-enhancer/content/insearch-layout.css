@@ -147,10 +147,26 @@ html.insearch-chat-nav-split #center_col {
   box-sizing: border-box !important;
 }
 
+/* Single offset on #center_col — do not add a second margin on gwi4 (double-push bug) */
 html.insearch-chat-nav-split .gwi4t,
 html.insearch-chat-nav-split [class*="gwi4"] {
-  margin-left: var(--insearch-search-width) !important;
+  margin-left: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Google pins the agent / Ask composer fixed on the viewport’s left edge */
+html.insearch-chat-nav-split [data-insearch-ask-right="1"] {
+  position: fixed !important;
+  left: var(--insearch-search-width) !important;
+  right: 0 !important;
+  width: var(--insearch-ai-width) !important;
   max-width: var(--insearch-ai-width) !important;
+  margin-left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
 }
 
 #insearch-serp-frame {
