@@ -11,7 +11,7 @@
   const PENDING_SPLIT_KEY = "insearch_pending_split";
 
   const OVERVIEW_ACTION =
-    /ask\s+anything|ask\s+a\s+follow|search\s+more|chat\s+more|show\s+more|send\s+(\u2713|message)/i;
+    /ask\s+anything|ask\s+a\s+follow|search\s+more|chat\s+more|show\s+more|view\s+more|dive\s+deeper|explore\s+more|continue\s+chatting|send\s+(\u2713|message)/i;
 
   const DEFAULTS = {
     enabled: true,
@@ -40,6 +40,7 @@
   }
 
   function isAiOverviewContext(el) {
+    if (globalThis.INSEARCH_isInAiOverview?.(el)) return true;
     if (!el?.closest) return false;
     return Boolean(
       el.closest(
@@ -61,6 +62,9 @@
   }
 
   function isFilterTab(el) {
+    if (globalThis.INSEARCH_isAiModeNavControl?.(el)) return false;
+    const a = el.closest?.("a[href]");
+    if (a && isAiModeLink(a.getAttribute("href") || "")) return false;
     return Boolean(
       el.closest(
         '[role="tablist"], nav[role="list"], #appbar, [role="navigation"][aria-label*="filter" i]',
@@ -187,12 +191,17 @@
   function shouldIntercept(el) {
     if (!settings.enabled || !settings.splitAiMode) return false;
     if (globalThis.INSEARCH_isNavigateSplitActive?.()) return false;
+
+    const anchor = el.closest?.("a[href]");
+    const href = anchor?.getAttribute("href") || "";
+    if (anchor && isAiModeLink(href)) return true;
+    if (globalThis.INSEARCH_isAiModeNavControl?.(el)) return true;
+
     if (isFilterTab(el)) return false;
     if (!isAiOverviewContext(el)) return false;
     if (looksLikeOverviewAction(el)) return true;
-    const a = el.closest?.("a[href]");
-    if (a && isAiModeLink(a.getAttribute("href") || "")) return true;
-    if (el.closest?.('button, [role="button"]')) return true;
+    if (anchor && isAiModeLink(href)) return true;
+    if (el.closest?.('button, [role="button"], [role="link"]')) return true;
     return false;
   }
 

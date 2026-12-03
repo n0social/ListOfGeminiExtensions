@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.0.2";
+  const BUILD = "0.6.0.3";
 
   const DEFAULTS = {
     enabled: true,
@@ -258,7 +258,26 @@
     globalThis.INSEARCH_debugSnapshot = () => snapshot;
   }
 
+  function repairNavigateSplitUrl() {
+    if (!settings.enabled || !settings.splitAiMode) return false;
+    if (settings.splitStrategy !== "navigate") return false;
+    if (!globalThis.INSEARCH_isAiModePage?.()) return false;
+    if (isNavigateSplit()) return false;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("insearch_split", "1");
+      globalThis.INSEARCH_rememberQuery?.(u.searchParams.get("q"));
+      location.replace(u.href);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  let layoutObserver = null;
+
   function applyLayout() {
+    if (repairNavigateSplitUrl()) return;
     if (!settings.enabled) {
       restoreNativeAiChrome();
       document.body.style.removeProperty("padding-right");
@@ -275,6 +294,11 @@
     applyRootVars();
     syncSplitClasses();
     paintDebug();
+    if (isNavigateSplit() && layoutObserver) {
+      globalThis.setTimeout(() => {
+        if (isNavigateSplit()) layoutObserver?.disconnect();
+      }, 12_000);
+    }
   }
 
   let scheduled = false;
@@ -303,21 +327,24 @@
 
   globalThis.INSEARCH_syncLayout = applyLayout;
 
+  function startLayoutObserver() {
+    if (layoutObserver) return;
+    layoutObserver = new MutationObserver(schedule);
+    layoutObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+
   function loadSettings() {
     if (!chrome.storage?.sync) {
+      startLayoutObserver();
       applyLayout();
-      new MutationObserver(schedule).observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-      });
       return;
     }
     chrome.storage.sync.get(DEFAULTS, (stored) => {
       settings = { ...DEFAULTS, ...stored };
-      new MutationObserver(schedule).observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-      });
+      startLayoutObserver();
       schedule();
     });
     chrome.storage.onChanged.addListener((changes, area) => {

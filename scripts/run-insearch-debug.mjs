@@ -19,6 +19,7 @@ const ARTIFACTS = "/opt/cursor/artifacts";
 const SCRIPT_ORDER = [
   "content/frame-guard.js",
   "content/insearch-core.js",
+  "content/overview-detect.js",
   "content/gemini-dock.js",
   "content/ai-mode-panel.js",
   "content/serp-strip.js",
@@ -115,10 +116,19 @@ async function main() {
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    Location.prototype.assign = function assignMock(url) {
+      globalThis.__insearch_mock_assign = String(url);
+    };
+    Location.prototype.replace = function replaceMock(url) {
+      globalThis.__insearch_mock_replace = String(url);
+    };
+  });
   const { server, baseUrl } = await startFixtureServer();
 
   try {
-    const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    const page = await context.newPage({ viewport: { width: 1400, height: 900 } });
 
     report.navSplitFixture = await runFixture(
       page,
@@ -181,16 +191,20 @@ async function main() {
       "q=test+query",
     );
 
-    report.navigateIntercept = await page.evaluate(() => {
-      globalThis.__lastAssign = null;
-      const orig = location.assign.bind(location);
-      location.assign = (u) => {
-        globalThis.__lastAssign = String(u);
+    report.aiModeTabIntercept = await page.evaluate(() => {
+      const tab = document.querySelector('#appbar a[href*="udm=50"]');
+      return {
+        tabFound: Boolean(tab),
+        navControl: Boolean(globalThis.INSEARCH_isAiModeNavControl?.(tab)),
       };
+    });
+
+    report.navigateIntercept = await page.evaluate(() => {
+      globalThis.__insearch_mock_assign = null;
       const ok = globalThis.INSEARCH_openAiModePanel?.("test query");
       return {
         invoked: Boolean(ok),
-        lastAssign: globalThis.__lastAssign,
+        lastAssign: globalThis.__insearch_mock_assign,
         openState: globalThis.__INSEARCH_aiPanelOpen ?? null,
       };
     });
@@ -200,11 +214,16 @@ async function main() {
     } else if (!String(navUrl).includes("insearch_split=1")) {
       report.failures.push("serp-overview: navigate URL missing insearch_split=1");
     }
+    if (!report.aiModeTabIntercept?.tabFound) {
+      report.failures.push("serp-overview: fixture missing AI Mode tab");
+    } else if (!report.aiModeTabIntercept?.navControl) {
+      report.failures.push("serp-overview: AI Mode tab not detected as nav control");
+    }
   } finally {
     server.close();
   }
 
-  const live = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  const live = await context.newPage({ viewport: { width: 1400, height: 900 } });
   try {
     await live.goto("https://www.google.com/search?q=insearch+debug&insearch_debug=1", {
       waitUntil: "domcontentloaded",

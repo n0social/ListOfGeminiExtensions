@@ -36,7 +36,24 @@
 
 `https://www.google.com/search?q=test&insearch_debug=1`
 
-HUD fields: `docksFound`, `aiPanelOpen` (from `__INSEARCH_aiPanelOpen` in console).
+HUD fields: `navSplit`, `splitStrategy`, `serpPanel`, `overviewVisible` (full JSON at bottom of page).
+
+From the console after a click: `__INSEARCH_aiPanelOpen` should show `{ mode: "navigate", url: "...udm=50&insearch_split=1" }`.
+
+Local fixtures (no Google login):
+
+```bash
+node scripts/run-insearch-debug.mjs
+```
+
+### If it “doesn’t work” on live Google
+
+1. **Load the right folder** — Chrome → Load unpacked → `gemini-enhancer/` (must contain this extension’s `manifest.json`, not the repo root).
+2. **Popup** — “Ask anything → right AI Mode panel” on; **Split strategy** = **Navigate** (not “Right iframe”).
+3. **Disable AiRemover** on the same tabs (hiding overview/rail fights Insearch).
+4. **Hard refresh** the search tab after updating the extension (`chrome://extensions` → Insearch → Reload).
+5. You landed on full AI Mode with no left column? v0.6.0.3+ auto-adds `insearch_split=1` on `udm=50` and opens the SERP iframe on the left.
+6. Still stuck? Attach `?insearch_debug=1`, copy the green HUD JSON, and note what you clicked (Show more, AI Mode tab, Ask anything).
 
 ### Series
 
