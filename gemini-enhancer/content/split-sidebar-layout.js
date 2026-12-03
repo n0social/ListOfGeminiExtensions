@@ -1,105 +1,148 @@
 /**
- * Navigate split: keep Google AI thread sidebar (.lfsUlf) from overlapping the SERP iframe.
+ * Navigate split: offset SERP when AI thread sidebar is open (latched width — no measure loop).
  */
 (() => {
   if (window.top !== window.self || globalThis.__INSEARCH_FRAME_SKIP__) return;
 
-  const SIDEBAR_SELECTORS = [
-    ".lfsUlf",
-    "#aim-lhs-panel-threads-view-container",
-    '[data-xid="aim-threads-view"]',
-  ];
+  const DEFAULT_OPEN_PX = 320;
+  const CLOSE_SEL =
+    'button[aria-label="Close sidebar"], .OxKcRe[aria-label="Close sidebar"]';
 
-  function findSidebar() {
-    for (const sel of SIDEBAR_SELECTORS) {
-      const el = document.querySelector(sel);
-      if (el && !el.closest("#insearch-serp-frame-host")) return el;
+  let latchedOpenPx = 0;
+  let lastCommitted = -1;
+  let debounce = 0;
+  let sidebarMo = null;
+  let clickBound = false;
+  let resizeBound = false;
+
+  function splitActive() {
+    return Boolean(globalThis.INSEARCH_isNavigateSplitActive?.());
+  }
+
+  function sidebarOpen() {
+    return Boolean(document.querySelector(CLOSE_SEL));
+  }
+
+  function findSidebarRoot() {
+    const close = document.querySelector(CLOSE_SEL);
+    if (close) {
+      return close.closest(".lfsUlf") || close.closest(".jaByac");
     }
     return document.querySelector(".lfsUlf");
   }
 
-  function sidebarWidthPx(el) {
-    if (!el) return 0;
+  function measureOnce(el) {
+    if (!el) return DEFAULT_OPEN_PX;
     const r = el.getBoundingClientRect();
-    if (r.width < 40 || r.height < 120) return 0;
-    const hidden =
-      getComputedStyle(el).display === "none" ||
-      getComputedStyle(el).visibility === "hidden" ||
-      Number(getComputedStyle(el).opacity) < 0.05;
-    if (hidden) return 0;
-    if (r.right < 8) return 0;
-    return Math.round(Math.min(r.width, window.innerWidth * 0.45));
+    const w = Math.round(r.width);
+    if (w >= 72 && w <= window.innerWidth * 0.48) return w;
+    return DEFAULT_OPEN_PX;
   }
 
-  function measureOpenSidebar() {
-    const el = findSidebar();
-    let w = sidebarWidthPx(el);
-    if (w > 0) return w;
-    const closeBtn = document.querySelector(
-      'button[aria-label="Close sidebar"], .OxKcRe[aria-label="Close sidebar"]',
-    );
-    if (closeBtn) {
-      const panel = closeBtn.closest(".lfsUlf, .VhUDS, .jaByac, [data-xid='aim-threads-view']");
-      w = sidebarWidthPx(panel || closeBtn.parentElement);
+  function commit(px) {
+    const w = px > 0 ? px : 0;
+    if (w === lastCommitted) return;
+    lastCommitted = w;
+    document.documentElement.style.setProperty("--insearch-sidebar-width", `${w}px`);
+    const open = w > 0;
+    const root = document.documentElement;
+    if (open !== root.classList.contains("insearch-sidebar-open")) {
+      root.classList.toggle("insearch-sidebar-open", open);
     }
-    return w;
   }
 
-  let ro = null;
-  let timer = 0;
-
-  function applySidebarOffset() {
-    if (!globalThis.INSEARCH_isNavigateSplitActive?.()) {
-      document.documentElement.style.removeProperty("--insearch-sidebar-width");
-      document.documentElement.classList.remove("insearch-sidebar-open");
-      ro?.disconnect();
-      ro = null;
+  function syncFromState() {
+    if (!splitActive()) {
+      latchedOpenPx = 0;
+      commit(0);
+      sidebarMo?.disconnect();
+      sidebarMo = null;
       return;
     }
 
-    const w = measureOpenSidebar();
-    document.documentElement.style.setProperty("--insearch-sidebar-width", `${w}px`);
-    document.documentElement.classList.toggle("insearch-sidebar-open", w > 0);
+    if (!sidebarOpen()) {
+      latchedOpenPx = 0;
+      commit(0);
+      return;
+    }
 
-    const el = findSidebar();
-    if (el && !ro) {
-      ro = new ResizeObserver(() => {
-        if (timer) return;
-        timer = window.setTimeout(() => {
-          timer = 0;
-          const nw = measureOpenSidebar();
-          document.documentElement.style.setProperty("--insearch-sidebar-width", `${nw}px`);
-          document.documentElement.classList.toggle("insearch-sidebar-open", nw > 0);
-        }, 80);
-      });
-      try {
-        ro.observe(el);
-      } catch {
-        /* ignore */
+    if (!latchedOpenPx) {
+      latchedOpenPx = measureOnce(findSidebarRoot());
+    }
+    commit(latchedOpenPx);
+  }
+
+  function queueSync() {
+    if (debounce) return;
+    debounce = window.setTimeout(() => {
+      debounce = 0;
+      syncFromState();
+    }, 160);
+  }
+
+  function bindSidebarMo() {
+    if (sidebarMo || !splitActive()) return;
+    const root = findSidebarRoot();
+    if (!root) return;
+    sidebarMo = new MutationObserver((records) => {
+      if (records.every((r) => r.target === document.documentElement && r.attributeName === "class")) {
+        return;
       }
+      queueSync();
+    });
+    sidebarMo.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "aria-hidden", "hidden"],
+    });
+  }
+
+  function bindClick() {
+    if (clickBound) return;
+    clickBound = true;
+    document.addEventListener(
+      "click",
+      (ev) => {
+        const t = ev.target;
+        if (!(t instanceof Element)) return;
+        if (
+          t.closest(CLOSE_SEL) ||
+          t.closest('[jsaction*="aXD3Gb"]') ||
+          t.closest(".L9tyXb") ||
+          t.closest('[jsaction*="tKgsle"]')
+        ) {
+          window.setTimeout(() => {
+            if (!sidebarOpen()) latchedOpenPx = 0;
+            else if (!latchedOpenPx) latchedOpenPx = measureOnce(findSidebarRoot());
+            syncFromState();
+          }, 220);
+        }
+      },
+      true,
+    );
+  }
+
+  function install() {
+    bindClick();
+    if (!resizeBound) {
+      resizeBound = true;
+      window.addEventListener(
+        "resize",
+        () => {
+          if (!sidebarOpen()) return;
+          if (latchedOpenPx) commit(latchedOpenPx);
+        },
+        { passive: true },
+      );
+    }
+    syncFromState();
+    bindSidebarMo();
+    if (!sidebarMo) {
+      queueSync();
+      window.setTimeout(bindSidebarMo, 400);
     }
   }
 
-  function schedule() {
-    applySidebarOffset();
-    if (!globalThis.INSEARCH_isNavigateSplitActive?.()) return;
-    if (!globalThis.__insearchSidebarMo) {
-      globalThis.__insearchSidebarMo = new MutationObserver(() => {
-        if (timer) return;
-        timer = window.setTimeout(() => {
-          timer = 0;
-          applySidebarOffset();
-        }, 120);
-      });
-      globalThis.__insearchSidebarMo.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["style", "class", "aria-hidden", "hidden"],
-      });
-    }
-    window.addEventListener("resize", applySidebarOffset, { passive: true });
-  }
-
-  globalThis.INSEARCH_syncSplitSidebar = schedule;
+  globalThis.INSEARCH_syncSplitSidebar = install;
 })();
