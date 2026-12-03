@@ -60,6 +60,8 @@
     return r.left < split - 24;
   }
 
+  const MAX_COMPOSER_SHELL_H = 260;
+
   function climbComposerRoot(start) {
     let el = start;
     let root = start;
@@ -69,14 +71,80 @@
       if (inSerpFrame(parent)) break;
       const r = parent.getBoundingClientRect();
       const st = getComputedStyle(parent);
-      if (r.height > vh * 0.85 && !isBottomComposer(parent)) break;
-      if (isBottomComposer(parent) || st.position === "fixed" || st.position === "sticky") {
+      if (r.height > vh * 0.45) break;
+      if (r.height > MAX_COMPOSER_SHELL_H && !isBottomComposer(parent)) break;
+      if (isBottomComposer(parent)) {
+        root = parent;
+      } else if (
+        (st.position === "fixed" || st.position === "sticky") &&
+        r.height <= MAX_COMPOSER_SHELL_H &&
+        r.bottom >= vh - 160
+      ) {
         root = parent;
       }
       if (parent === document.body || parent.id === "rcnt") break;
       el = parent;
     }
+    const finalR = root.getBoundingClientRect();
+    if (finalR.height > MAX_COMPOSER_SHELL_H) {
+      return start;
+    }
     return root;
+  }
+
+  function parseRgb(color) {
+    const m = String(color).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (!m) return null;
+    return [Number(m[1]), Number(m[2]), Number(m[3])];
+  }
+
+  /** Google composer footer underlay (#22242A and close neighbors), not transcript chrome. */
+  function isPillUnderlayColor(color) {
+    if (!color) return false;
+    if (/22242a|#22242A/i.test(color)) return true;
+    const rgb = parseRgb(color);
+    if (!rgb) return false;
+    const [r, g, b] = rgb;
+    return r >= 28 && r <= 52 && g >= 30 && g <= 52 && b >= 36 && b <= 58;
+  }
+
+  function stripComposerUnderlay(root) {
+    if (root?.getAttribute?.(MARK) !== MARK_COMPOSER) return;
+    const shell = root.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const mark = "data-insearch-underlay-cleared";
+
+    const clearShell = (el) => {
+      if (!el || el.getAttribute?.(mark)) return;
+      el.setAttribute(mark, "1");
+      el.style.setProperty("background", "transparent", "important");
+      el.style.setProperty("background-color", "transparent", "important");
+      el.style.setProperty("background-image", "none", "important");
+      el.style.setProperty("box-shadow", "none", "important");
+    };
+
+    for (const el of [root, ...root.querySelectorAll(":scope > *")]) {
+      const r = el.getBoundingClientRect();
+      if (r.height > shell.height + 8) continue;
+      if (r.bottom < vh - 220) continue;
+      const cs = getComputedStyle(el);
+      const grad = cs.backgroundImage && cs.backgroundImage !== "none";
+      if (isPillUnderlayColor(cs.backgroundColor) || grad) clearShell(el);
+    }
+
+    for (const el of root.querySelectorAll("*")) {
+      if (el.closest(ASK_SELECTORS) || el.matches?.(ASK_SELECTORS)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height > 200 || r.bottom < vh - 200) continue;
+      if (r.top < shell.top - 4) continue;
+      const cs = getComputedStyle(el);
+      if (
+        isPillUnderlayColor(cs.backgroundColor) ||
+        (cs.backgroundImage && cs.backgroundImage !== "none")
+      ) {
+        clearShell(el);
+      }
+    }
   }
 
   function pinFullPanel(el) {
@@ -159,6 +227,7 @@
       el.style.setProperty("max-width", `${w}px`, "important");
       el.style.setProperty("right", "auto", "important");
     }
+    stripComposerUnderlay(el);
   }
 
   function walkForAsk(root, visit) {
@@ -214,6 +283,8 @@
     const addComposer = (node) => {
       const root = climbComposerRoot(node);
       if (!root || pinned.has(root) || inSerpFrame(root)) return;
+      const h = root.getBoundingClientRect().height;
+      if (h > MAX_COMPOSER_SHELL_H) return;
       if (!misplacedComposer(root) && !bleedsViewport(root)) return;
       pinBottomComposer(root);
       pinned.add(root);

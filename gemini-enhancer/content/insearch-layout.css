@@ -181,6 +181,23 @@ html.insearch-chat-nav-split [data-insearch-ask-right="composer"] {
   z-index: 10 !important;
 }
 
+/* Strip composer footer underlay (#22242A fade) — composer mark only, not transcript column */
+html.insearch-chat-nav-split [data-insearch-ask-right="composer"],
+html.insearch-chat-nav-split [data-insearch-ask-right="composer"]::before,
+html.insearch-chat-nav-split [data-insearch-ask-right="composer"]::after {
+  background-image: none !important;
+}
+
+html.insearch-chat-nav-split
+  [data-insearch-ask-right="composer"][data-insearch-underlay-cleared="1"],
+html.insearch-chat-nav-split
+  [data-insearch-ask-right="composer"]
+  [data-insearch-underlay-cleared="1"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 #insearch-serp-frame {
   width: 100% !important;
   height: 100% !important;
