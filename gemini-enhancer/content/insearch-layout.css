@@ -5,6 +5,7 @@
 html.insearch-chat {
   --insearch-search-width: 60vw;
   --insearch-ai-width: 40vw;
+  --insearch-sidebar-width: 0px;
 }
 
 html.insearch-chat body {
@@ -85,12 +86,12 @@ html.insearch-chat-nav-split body {
 
 html.insearch-chat-nav-split #insearch-serp-frame-host {
   position: fixed !important;
-  left: 0 !important;
+  left: var(--insearch-sidebar-width, 0px) !important;
   right: auto !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: var(--insearch-search-width) !important;
-  max-width: var(--insearch-search-width) !important;
+  width: calc(var(--insearch-search-width) - var(--insearch-sidebar-width, 0px)) !important;
+  max-width: calc(var(--insearch-search-width) - var(--insearch-sidebar-width, 0px)) !important;
   min-width: 0 !important;
   height: 100vh !important;
   height: 100dvh !important;
@@ -144,6 +145,17 @@ html.insearch-chat-nav-split #center_col {
   margin-left: var(--insearch-search-width) !important;
   width: var(--insearch-ai-width) !important;
   max-width: var(--insearch-ai-width) !important;
+  box-sizing: border-box !important;
+}
+
+/* Thread history stays in column 1; SERP column 2; AI column 3 (unchanged at 60vw) */
+html.insearch-chat-nav-split.insearch-sidebar-open .lfsUlf {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  z-index: 4 !important;
+  max-width: min(360px, calc(var(--insearch-search-width) - 48px)) !important;
   box-sizing: border-box !important;
 }
 
