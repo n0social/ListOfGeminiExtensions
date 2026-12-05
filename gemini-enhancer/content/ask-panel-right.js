@@ -162,35 +162,17 @@
     if (!el || el.getAttribute?.(MARK)) return;
     if (inSerpFrame(el)) return;
     el.setAttribute(MARK, MARK_PANEL);
-    const navSplit = Boolean(globalThis.INSEARCH_isNavigateSplitActive?.());
     el.style.setProperty("position", "fixed", "important");
-    if (navSplit) {
-      el.style.setProperty("left", "var(--insearch-split-left-px)", "important");
-      el.style.setProperty("right", "auto", "important");
-      el.style.setProperty(
-        "width",
-        "calc(var(--insearch-vv-width) - var(--insearch-split-left-px))",
-        "important",
-      );
-      el.style.setProperty(
-        "max-width",
-        "calc(var(--insearch-vv-width) - var(--insearch-split-left-px))",
-        "important",
-      );
-    } else {
-      el.style.setProperty("left", "var(--insearch-search-width)", "important");
-      el.style.setProperty("right", "0", "important");
-      el.style.setProperty("width", "var(--insearch-ai-width)", "important");
-      el.style.setProperty("max-width", "var(--insearch-ai-width)", "important");
-    }
+    el.style.setProperty("left", "var(--insearch-search-width)", "important");
+    el.style.setProperty("right", "0", "important");
+    el.style.setProperty("width", "var(--insearch-ai-width)", "important");
+    el.style.setProperty("max-width", "var(--insearch-ai-width)", "important");
     el.style.setProperty("margin-left", "0", "important");
     el.style.setProperty("top", "0", "important");
     el.style.setProperty("bottom", "0", "important");
     el.style.setProperty("min-height", "100dvh", "important");
     el.style.setProperty("transform", "none", "important");
     el.style.setProperty("z-index", "3", "important");
-    el.style.setProperty("box-sizing", "border-box", "important");
-    el.style.setProperty("overflow-x", "hidden", "important");
   }
 
   function fixedOffsetParent(el) {
@@ -301,67 +283,11 @@
     }
   }
 
-  const CLAMP_COL_MARK = "data-insearch-ai-clamp";
-
-  function clampNavigateColumns() {
-    if (!globalThis.INSEARCH_isNavigateSplitActive?.()) return false;
-    const splitPx = aiColumnLeftPx();
-    const vw = viewportWidthPx();
-    const maxW = Math.max(200, vw - splitPx);
-    let n = 0;
-    const colSel = ["#center_col", "#cnt", "#rcnt"];
-    for (const sel of colSel) {
-      for (const el of document.querySelectorAll(sel)) {
-        if (inSerpFrame(el)) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width < 80) continue;
-        const bleedsLeft = r.left < splitPx - 12;
-        const bleedsWide = r.width > maxW + 24;
-        if (!bleedsLeft && !bleedsWide) continue;
-        el.setAttribute(CLAMP_COL_MARK, "1");
-        el.style.setProperty("margin-left", "var(--insearch-split-left-px)", "important");
-        el.style.setProperty(
-          "width",
-          "calc(var(--insearch-vv-width) - var(--insearch-split-left-px))",
-          "important",
-        );
-        el.style.setProperty(
-          "max-width",
-          "calc(var(--insearch-vv-width) - var(--insearch-split-left-px))",
-          "important",
-        );
-        el.style.setProperty("box-sizing", "border-box", "important");
-        el.style.setProperty("overflow-x", "hidden", "important");
-        n += 1;
-      }
-    }
-    for (const el of document.querySelectorAll('.WzWwpc[role="main"], [data-xid="Lr04i"]')) {
-      if (inSerpFrame(el)) continue;
-      const r = el.getBoundingClientRect();
-      if (r.height < 120 && r.width < 200) continue;
-      if (r.left >= splitPx - 8 && r.width <= maxW + 16 && r.right <= vw + 4) continue;
-      pinFullPanel(el);
-      n += 1;
-    }
-    for (const el of document.querySelectorAll(".gwi4t, [class*='gwi4']")) {
-      if (inSerpFrame(el)) continue;
-      const r = el.getBoundingClientRect();
-      if (r.height < 160) continue;
-      if (misplacedComposer(el) || r.left < splitPx - 8 || r.width > maxW + 24) {
-        pinFullPanel(el);
-        n += 1;
-      }
-    }
-    return n > 0;
-  }
-
   function repositionAskPanel() {
     if (!globalThis.INSEARCH_isNavigateSplitActive?.()) {
       clearPins();
       return;
     }
-
-    clampNavigateColumns();
 
     const pinned = new Set();
 
@@ -431,20 +357,5 @@
     });
   }
 
-  function reclaimNavigateSplit() {
-    if (!globalThis.INSEARCH_isNavigateSplitActive?.()) return;
-    document.documentElement.setAttribute("data-insearch-split-reclaim", "1");
-    globalThis.INSEARCH_syncViewportSplit?.();
-    globalThis.INSEARCH_syncSplitSidebar?.();
-    clampNavigateColumns();
-    repositionAskPanel();
-    globalThis.INSEARCH_forceLayout?.();
-    window.setTimeout(() => {
-      document.documentElement.removeAttribute("data-insearch-split-reclaim");
-    }, 2000);
-  }
-
   globalThis.INSEARCH_repositionAskPanel = scheduleReposition;
-  globalThis.INSEARCH_clampAiMainColumn = clampNavigateColumns;
-  globalThis.INSEARCH_reclaimNavigateSplit = reclaimNavigateSplit;
 })();

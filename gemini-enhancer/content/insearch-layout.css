@@ -86,10 +86,6 @@ html.insearch-chat-nav-split body {
   transition: background-color 0.25s ease;
 }
 
-html.insearch-chat-nav-split[data-insearch-split-reclaim="1"] body {
-  overflow-x: hidden !important;
-}
-
 html.insearch-chat-nav-split #insearch-serp-frame-host {
   position: fixed !important;
   left: var(--insearch-sidebar-width, 0px) !important;
