@@ -13,29 +13,30 @@ OUT_MASTER = ROOT / "icons/icon-master-512.png"
 ICONS = ROOT / "icons"
 STORE = ROOT.parent / "store-assets/icons"
 
-# Gemini-adjacent palette (readable at 16px; not official Google artwork)
-GEMINI_BG_TOP = (19, 19, 20)  # ~#131314
-GEMINI_BG_BOT = (36, 42, 88)  # deep blue-violet
-GEMINI_BLUE = (66, 133, 244)  # #4285F4
-GEMINI_VIOLET = (155, 114, 242)  # #9B72F2
-GEMINI_TEAL = (52, 168, 170)  # accent sparkle edge
+# Gemini-forward (blue + multicolor sparkle; not official Google artwork)
+GEMINI_BG_TOP = (19, 19, 20)
+GEMINI_BG_BOT = (26, 44, 92)
+GEMINI_BLUE = (66, 133, 244)
+GEMINI_BLUE_DEEP = (25, 103, 210)
+GEMINI_CYAN = (46, 191, 220)
+GEMINI_VIOLET = (155, 114, 242)
+GEMINI_CORAL = (234, 67, 53)
+GEMINI_AMBER = (251, 188, 4)
 PANEL_LEFT = (241, 243, 247)
-PANEL_RIGHT_TOP = (72, 92, 180)
-PANEL_RIGHT_BOT = (110, 75, 185)
-FRAME = (90, 110, 200)
+PANEL_RIGHT_TOP = (88, 150, 255)
+PANEL_RIGHT_BOT = (41, 98, 210)
+FRAME = (100, 165, 255)
 LINK = GEMINI_BLUE
-LINK_MUTED = (140, 170, 235)
-INK = (255, 255, 255)
-SPARK_CORE = (255, 255, 255)
-SPARK_GLOW = (200, 185, 255)
-COMPOSER = (48, 52, 72)
+LINK_MUTED = (140, 180, 250)
+STAR_COLORS = (GEMINI_BLUE, GEMINI_CYAN, GEMINI_VIOLET, GEMINI_CORAL)
+COMPOSER = (32, 48, 80)
 
 
 def gradient(size: int) -> np.ndarray:
     y = np.linspace(0.0, 1.0, size, dtype=np.float32)
     x = np.linspace(0.0, 1.0, size, dtype=np.float32)
     yy, xx = np.meshgrid(y, x, indexing="ij")
-    t = xx * 0.25 + yy * 0.75
+    t = xx * 0.2 + yy * 0.8
     a = np.array(GEMINI_BG_TOP, dtype=np.float32)
     b = np.array(GEMINI_BG_BOT, dtype=np.float32)
     return ((1.0 - t)[..., np.newaxis] * a + t[..., np.newaxis] * b).astype(np.uint8)
@@ -50,13 +51,32 @@ def panel_right_gradient(w: int, h: int) -> Image.Image:
     return Image.fromarray(rows, mode="RGB")
 
 
-def star_polygon(cx: float, cy: float, r_outer: float, r_inner: float, n: int = 4):
-    pts = []
-    for i in range(n * 2):
-        ang = -math.pi / 2 + i * math.pi / n
-        r = r_outer if i % 2 == 0 else r_inner
-        pts.append((cx + math.cos(ang) * r, cy + math.sin(ang) * r))
-    return pts
+def star_arm_polygon(
+    cx: float, cy: float, r_outer: float, r_inner: float, arm_index: int, n: int = 4
+):
+    """One point of an n-point star, for per-arm fills."""
+    base = -math.pi / 2 + arm_index * (2 * math.pi / n)
+    half = math.pi / n
+    return [
+        (cx, cy),
+        (cx + math.cos(base - half) * r_inner, cy + math.sin(base - half) * r_inner),
+        (cx + math.cos(base) * r_outer, cy + math.sin(base) * r_outer),
+        (cx + math.cos(base + half) * r_inner, cy + math.sin(base + half) * r_inner),
+    ]
+
+
+def draw_gemini_sparkle(draw: ImageDraw.ImageDraw, cx: float, cy: float, s: float) -> None:
+    r_outer = 28 * s
+    r_inner = 11 * s
+    draw.ellipse(
+        (cx - 34 * s, cy - 34 * s, cx + 34 * s, cy + 34 * s),
+        fill=(18, 32, 68),
+        outline=GEMINI_BLUE,
+        width=max(2, int(3 * s)),
+    )
+    for i, color in enumerate(STAR_COLORS):
+        draw.polygon(star_arm_polygon(cx, cy, r_outer, r_inner, i), fill=color)
+    draw.polygon(star_arm_polygon(cx, cy, r_outer * 0.55, r_inner * 0.55, 0), fill=(255, 255, 255))
 
 
 def draw_icon(size: int = 512) -> Image.Image:
@@ -68,7 +88,7 @@ def draw_icon(size: int = 512) -> Image.Image:
     draw.rounded_rectangle(
         (pad, pad, size - pad, size - pad),
         radius=52 * s,
-        fill=(22, 24, 38),
+        fill=(20, 26, 46),
         outline=FRAME,
         width=max(1, int(2 * s)),
     )
@@ -102,26 +122,17 @@ def draw_icon(size: int = 512) -> Image.Image:
     img.paste(panel, (rx0, ry0), mask)
 
     ax = (mid + ix1) / 2
-    ay = (iy0 + iy1) / 2 - 12 * s
-    outer = 50 * s
-    draw.ellipse(
-        (ax - outer, ay - outer, ax + outer, ay + outer),
-        fill=(58, 72, 148),
-        outline=GEMINI_VIOLET,
-        width=max(2, int(3 * s)),
-    )
-    inner_glow = star_polygon(ax, ay, 26 * s, 11 * s)
-    draw.polygon(inner_glow, fill=SPARK_GLOW)
-    draw.polygon(star_polygon(ax, ay, 22 * s, 9 * s), fill=SPARK_CORE)
+    ay = (iy0 + iy1) / 2 - 10 * s
+    draw_gemini_sparkle(draw, ax, ay, s)
     draw.line(
-        [(ax - 16 * s, ay + 40 * s), (ax + 16 * s, ay + 40 * s)],
+        [(ax - 16 * s, ay + 44 * s), (ax + 16 * s, ay + 44 * s)],
         fill=COMPOSER,
         width=max(2, int(4 * s)),
     )
 
     draw.line(
         [(mid, iy0 + 8 * s), (mid, iy1 - 8 * s)],
-        fill=GEMINI_TEAL,
+        fill=GEMINI_AMBER,
         width=max(1, int(2 * s)),
     )
 
