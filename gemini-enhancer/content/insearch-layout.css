@@ -105,7 +105,7 @@ html.insearch-chat-nav-split #insearch-serp-frame-host {
   min-width: 0 !important;
   height: 100vh !important;
   height: 100dvh !important;
-  z-index: 2 !important;
+  z-index: 5 !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -151,8 +151,22 @@ html.insearch-chat-nav-split #center_col {
   margin-left: var(--insearch-split-left-px) !important;
   width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
   max-width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
+  min-width: 0 !important;
   box-sizing: border-box !important;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  /* Trap position:fixed Gemini reset UI inside the right column (not over SERP) */
+  transform: translateZ(0);
+  contain: paint;
+  z-index: 1 !important;
+}
+
+@supports not (overflow: clip) {
+  html.insearch-chat-nav-split #rcnt,
+  html.insearch-chat-nav-split #cnt,
+  html.insearch-chat-nav-split #center_col {
+    overflow-x: hidden !important;
+  }
 }
 
 html.insearch-chat-nav-split .WzWwpc[role="main"],
@@ -171,18 +185,14 @@ html.insearch-chat-nav-split [class*="gwi4"] {
   box-sizing: border-box !important;
 }
 
-/* Full-height agent rail → right column */
+/* Navigate split: panel pins disabled in JS — keep composer marks only */
 html.insearch-chat-nav-split [data-insearch-ask-right="panel"] {
-  position: fixed !important;
-  left: var(--insearch-split-left-px) !important;
-  right: auto !important;
-  width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
-  max-width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
   margin-left: 0 !important;
-  top: 0 !important;
-  bottom: 0 !important;
   transform: none !important;
-  z-index: 3 !important;
+  z-index: auto !important;
 }
 
 /* Bottom composer: width set in JS (px) so it never bleeds past the viewport */

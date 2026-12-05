@@ -159,6 +159,7 @@
   }
 
   function pinFullPanel(el) {
+    if (globalThis.INSEARCH_isNavigateSplitActive?.()) return;
     if (!el || el.getAttribute?.(MARK)) return;
     if (inSerpFrame(el)) return;
     el.setAttribute(MARK, MARK_PANEL);
@@ -283,24 +284,43 @@
     }
   }
 
+  function clearPanelPinsOnly() {
+    for (const el of document.querySelectorAll(`[${MARK}="${MARK_PANEL}"]`)) {
+      el.removeAttribute(MARK);
+      for (const prop of [
+        "position",
+        "left",
+        "right",
+        "width",
+        "max-width",
+        "margin",
+        "margin-left",
+        "top",
+        "bottom",
+        "min-height",
+        "height",
+        "transform",
+        "translate",
+        "z-index",
+      ]) {
+        el.style.removeProperty(prop);
+      }
+    }
+  }
+
   function repositionAskPanel() {
     if (!globalThis.INSEARCH_isNavigateSplitActive?.()) {
       clearPins();
       return;
     }
 
+    clearPanelPinsOnly();
+
     const pinned = new Set();
 
     for (const el of document.querySelectorAll(`[${MARK}="${MARK_COMPOSER}"]`)) {
       pinBottomComposer(el);
       pinned.add(el);
-    }
-
-    for (const el of document.querySelectorAll(".gwi4t, [class*='gwi4']")) {
-      if (misplacedComposer(el) && !isBottomComposer(el)) {
-        pinFullPanel(el);
-        pinned.add(el);
-      }
     }
 
     const addComposer = (node) => {
