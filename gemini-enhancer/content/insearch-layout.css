@@ -151,6 +151,26 @@ html.insearch-chat-nav-split #center_col {
   margin-left: var(--insearch-split-left-px) !important;
   width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
   max-width: calc(var(--insearch-vv-width) - var(--insearch-split-left-px)) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  contain: layout style;
+  isolation: isolate;
+}
+
+/* AI innards stay inside #center_col after Gemini history reset (no full-viewport fixed) */
+html.insearch-chat-nav-split #center_col .WzWwpc[role="main"],
+html.insearch-chat-nav-split #center_col [data-xid="Lr04i"],
+html.insearch-chat-nav-split #cnt .WzWwpc[role="main"],
+html.insearch-chat-nav-split #cnt [data-xid="Lr04i"] {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  translate: none !important;
   box-sizing: border-box !important;
   overflow-x: hidden !important;
 }
@@ -163,12 +183,24 @@ html.insearch-chat-nav-split [data-xid="Lr04i"] {
 }
 
 /* Single offset on #center_col — do not add a second margin on gwi4 (double-push bug) */
+html.insearch-chat-nav-split #center_col .gwi4t,
+html.insearch-chat-nav-split #center_col [class*="gwi4"],
 html.insearch-chat-nav-split .gwi4t,
 html.insearch-chat-nav-split [class*="gwi4"] {
+  position: relative !important;
   margin-left: 0 !important;
   max-width: 100% !important;
   width: 100% !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  translate: none !important;
   box-sizing: border-box !important;
+}
+
+html.insearch-chat-nav-split #center_col [data-xid="aim-mars-input-plate"],
+html.insearch-chat-nav-split #center_col [data-insearch-ask-right="composer"] {
+  z-index: 5 !important;
 }
 
 /* Full-height agent rail → right column */
