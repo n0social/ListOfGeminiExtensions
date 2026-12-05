@@ -6,7 +6,7 @@
   const FRAME_HOST = "insearch-ai-frame-host";
   const SERP_HOST = "insearch-serp-frame-host";
   const SERP_FRAME = "insearch-serp-frame";
-  const BUILD = "0.6.0.16";
+  const BUILD = "0.6.0.17";
 
   const DEFAULTS = {
     enabled: true,
@@ -297,12 +297,8 @@
     globalThis.INSEARCH_syncSplitSidebar?.();
     globalThis.INSEARCH_syncViewportSplit?.();
     globalThis.INSEARCH_repositionAskPanel?.();
+    globalThis.INSEARCH_installGeminiResetFailsafe?.();
     paintDebug();
-    if (isNavigateSplit() && layoutObserver) {
-      globalThis.setTimeout(() => {
-        if (isNavigateSplit()) layoutObserver?.disconnect();
-      }, 12_000);
-    }
   }
 
   let scheduled = false;
@@ -330,6 +326,11 @@
   }
 
   globalThis.INSEARCH_syncLayout = applyLayout;
+  globalThis.INSEARCH_forceLayout = () => {
+    lastLayoutRun = 0;
+    scheduled = false;
+    applyLayout();
+  };
 
   function startLayoutObserver() {
     if (layoutObserver) return;
