@@ -151,10 +151,9 @@ def export_all(master: Image.Image) -> None:
     for px, name in sizes:
         master.resize((px, px), Image.Resampling.LANCZOS).save(ICONS / name, optimize=True)
         print("wrote", (ICONS / name).relative_to(ROOT.parent))
-    master.resize((128, 128), Image.Resampling.LANCZOS).save(
-        STORE / "insearch-chat-store-128.png",
-        optimize=True,
-    )
+    store128 = master.resize((128, 128), Image.Resampling.LANCZOS)
+    store128.save(STORE / "insearch-chat-store-128.png", optimize=True)
+    store128.save(STORE / "insearch-chat-store-icon-128x128.png", optimize=True)
     master.save(STORE / "insearch-chat-store-512.png", optimize=True)
     print("wrote store-assets/insearch-chat-store-*.png")
 
