@@ -10,8 +10,10 @@ Use this document when filling out the [Chrome Web Store Developer Dashboard](ht
 | **Same file (alias)** | [`icons/chrome-store-icon-128.png`](icons/chrome-store-icon-128.png) | Identical to `store-icon-128x128.png` |
 | **High-res master** | [`icons/icon-master-512.png`](icons/icon-master-512.png) | Marketing only — **do not** upload as the store icon |
 | **Package ZIP** | [`../dist/airemover-v*.zip`](../dist/) | Upload under **Package** (or zip `extension/` after bumping version) |
-| **Insearch Chat store 128×128** | [`icons/insearch-chat-store-128.png`](icons/insearch-chat-store-128.png) | Gemini Enhancer / Insearch listing icon |
+| **Insearch Chat store 128×128** | [`icons/insearch-chat-store-icon-128x128.png`](icons/insearch-chat-store-icon-128x128.png) | **Required** for Insearch Chrome item — upload as Store icon |
+| Same (alias) | [`icons/insearch-chat-store-128.png`](icons/insearch-chat-store-128.png) | Identical to above |
 | **Insearch Chat store 512** | [`icons/insearch-chat-store-512.png`](icons/insearch-chat-store-512.png) | Promotional tile source |
+| **Insearch dashboard copy** | [`INSEARCH_CHAT_STORE_LISTING.md`](INSEARCH_CHAT_STORE_LISTING.md) | Full paste fields for Gemini Enhancer listing |
 
 Extension toolbar icons (`16`, `48`, `128`) live in [`extension/icons/`](../extension/icons/) and ship inside the ZIP. Insearch icons: [`../gemini-enhancer/icons/`](../gemini-enhancer/icons/) — regenerate with `python3 gemini-enhancer/scripts/generate-icon.py`.
 
@@ -77,7 +79,7 @@ PRIVACY
 • Runs only on Google Search URLs matched in the extension
 • No analytics, no servers, no data collection
 
-Open source: https://github.com/n0social/TheTimeBeforeAi
+Open source: https://github.com/n0social/SearchWithoutAi
 ```
 
 ### Category
@@ -113,15 +115,15 @@ The extension reads and modifies the DOM only on Google Search result pages to h
 **Privacy policy URL** (GitHub — use in the dashboard):
 
 ```text
-https://github.com/n0social/TheTimeBeforeAi/blob/main/PRIVACY.md
+https://github.com/n0social/SearchWithoutAi/blob/main/PRIVACY.md
 ```
 
 Host / site access justification: [docs/HOST_PERMISSIONS.md](../docs/HOST_PERMISSIONS.md)
 
 ### Support / contact
 
-- **Support URL:** `https://github.com/n0social/TheTimeBeforeAi/issues`  
-- **Homepage URL (optional):** `https://github.com/n0social/TheTimeBeforeAi`  
+- **Support URL:** `https://github.com/n0social/SearchWithoutAi/issues`  
+- **Homepage URL (optional):** `https://github.com/n0social/SearchWithoutAi`  
 
 ---
 
