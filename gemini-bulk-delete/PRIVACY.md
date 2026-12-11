@@ -22,11 +22,9 @@ It does **not** read or exfiltrate chat message bodies to external servers. Dele
 
 ## Permissions
 
-| Permission | Why |
-| ---------- | --- |
-| **`storage`** | Reserved for optional local preferences (e.g. developer debug flag). No sync of chat content. |
+The extension does **not** declare Chrome API permissions (no `storage`, no `tabs`, etc.). It only registers **content scripts** for `https://gemini.google.com/*` in `manifest.json`.
 
-Optional debug mode (`?gbmd_debug=1` or `localStorage.gbmd_debug`) stores only a debug flag in **local** browser storage and shows an on-page inspector. It is off by default.
+Optional debug mode (`?gbmd_debug=1` or `localStorage.gbmd_debug`) uses the page’s **localStorage** only (not `chrome.storage`) and shows an on-page inspector. It is off by default.
 
 ## Third parties
 

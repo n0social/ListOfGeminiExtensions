@@ -4,10 +4,10 @@ Chrome extension for **[gemini.google.com](https://gemini.google.com)**. Select 
 
 ## Download
 
-**Release (v0.2.1):** [gemini-bulk-delete-v0.2.1.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.2.1.zip)
+**Release (v0.2.2):** [gemini-bulk-delete-v0.2.2.zip](https://github.com/n0social/ListOfGeminiExtensions/raw/main/dist/gemini-bulk-delete-v0.2.2.zip)
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.2.1.zip
+https://github.com/n0social/ListOfGeminiExtensions/raw/main/dist/gemini-bulk-delete-v0.2.2.zip
 ```
 
 Unzip, then Chrome → `chrome://extensions` → **Developer mode** → **Load unpacked** → select the extracted folder.
@@ -49,4 +49,4 @@ Paste fields, permissions, and reviewer notes from [`store-assets/GEMINI_BULK_DE
 
 ## Privacy
 
-`storage` only; runs on `https://gemini.google.com/*`. No analytics or external servers. See [gemini-bulk-delete/PRIVACY.md](../gemini-bulk-delete/PRIVACY.md).
+No Chrome API permissions; content scripts on `https://gemini.google.com/*` only. No analytics or external servers. See [gemini-bulk-delete/PRIVACY.md](../gemini-bulk-delete/PRIVACY.md).

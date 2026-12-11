@@ -13,10 +13,10 @@ This extension fills the gap: **checkbox multi-select** on the **All** chats lis
 
 ## Download (GitHub) — v1.0.0
 
-**[gemini-bulk-delete-v0.2.1.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.2.1.zip)**
+**[gemini-bulk-delete-v0.2.2.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.2.2.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.2.1.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.2.2.zip
 ```
 
 Unzip → `chrome://extensions` → **Developer mode** → **Load unpacked** → choose the extracted folder.
@@ -59,7 +59,7 @@ Add `?gbmd_debug=1` to the URL, or in the console: `localStorage.gbmd_debug = '1
 
 ## Privacy
 
-- **Permission:** `storage` only (remembers on/off for multi-select mode).
+- **Permissions:** none — host access only via content scripts on `https://gemini.google.com/*`.
 - Runs **only** on `https://gemini.google.com/*`.
 - No analytics, no external servers. Deletion uses the same UI actions you would click manually.
 
