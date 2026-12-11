@@ -27,7 +27,12 @@ Gemini-style **checked checkbox** (blue/violet border, `#a8c7fa` checkmark). Reg
 
 ```bash
 python3 gemini-bulk-delete/scripts/generate-icon.py
+python3 gemini-bulk-delete/scripts/export-store-icons.py
 ```
+
+## Chrome Web Store
+
+Listing copy, permissions, and checklist: [`store-assets/GEMINI_BULK_DELETE_STORE_LISTING.md`](../store-assets/GEMINI_BULK_DELETE_STORE_LISTING.md). Privacy: [PRIVACY.md](PRIVACY.md).
 
 ## Install from source
 

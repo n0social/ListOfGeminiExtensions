@@ -39,6 +39,14 @@ Load unpacked → `gemini-bulk-delete/` (folder with this extension’s `manifes
 
 → `dist/gemini-bulk-delete-v<version>.zip`
 
+## Chrome Web Store (developer listing)
+
+Paste fields, permissions, and reviewer notes from [`store-assets/GEMINI_BULK_DELETE_STORE_LISTING.md`](../store-assets/GEMINI_BULK_DELETE_STORE_LISTING.md).
+
+- Store icon: `store-assets/icons/gemini-bulk-delete-store-icon-128x128.png`
+- Screenshots: `store-assets/screenshots/gemini-bulk-delete/`
+- Privacy: [gemini-bulk-delete/PRIVACY.md](../gemini-bulk-delete/PRIVACY.md)
+
 ## Privacy
 
-`storage` only; runs on `https://gemini.google.com/*`. No analytics or external servers. See [gemini-bulk-delete/README.md](../gemini-bulk-delete/README.md).
+`storage` only; runs on `https://gemini.google.com/*`. No analytics or external servers. See [gemini-bulk-delete/PRIVACY.md](../gemini-bulk-delete/PRIVACY.md).

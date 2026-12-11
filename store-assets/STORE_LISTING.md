@@ -14,6 +14,10 @@ Use this document when filling out the [Chrome Web Store Developer Dashboard](ht
 | Same (alias) | [`icons/insearch-chat-store-128.png`](icons/insearch-chat-store-128.png) | Identical to above |
 | **Insearch Chat store 512** | [`icons/insearch-chat-store-512.png`](icons/insearch-chat-store-512.png) | Promotional tile source |
 | **Insearch dashboard copy** | [`INSEARCH_CHAT_STORE_LISTING.md`](INSEARCH_CHAT_STORE_LISTING.md) | Full paste fields for Gemini Enhancer listing |
+| **Gemini Bulk Delete store 128×128** | [`icons/gemini-bulk-delete-store-icon-128x128.png`](icons/gemini-bulk-delete-store-icon-128x128.png) | **Required** for Bulk Delete Chrome item |
+| Same (alias) | [`icons/gemini-bulk-delete-store-128.png`](icons/gemini-bulk-delete-store-128.png) | Identical to above |
+| **Gemini Bulk Delete store 512** | [`icons/gemini-bulk-delete-store-512.png`](icons/gemini-bulk-delete-store-512.png) | Promo tile source |
+| **Bulk Delete dashboard copy** | [`GEMINI_BULK_DELETE_STORE_LISTING.md`](GEMINI_BULK_DELETE_STORE_LISTING.md) | Full paste fields for Gemini Bulk Delete listing |
 
 Extension toolbar icons (`16`, `48`, `128`) live in [`extension/icons/`](../extension/icons/) and ship inside the ZIP. Insearch icons: [`../gemini-enhancer/icons/`](../gemini-enhancer/icons/) — regenerate with `python3 gemini-enhancer/scripts/generate-icon.py`.
 
