@@ -11,12 +11,12 @@ Chrome extension for **[gemini.google.com](https://gemini.google.com)** when you
 
 This extension fills the gap: **checkbox multi-select** on the **All** chats list, then **Delete?** (still uses Gemini’s own delete + confirm, paced one-by-one).
 
-## Download (GitHub)
+## Download (GitHub) — v1.0.0
 
-**[gemini-bulk-delete-v0.1.13.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.13.zip)**
+**[gemini-bulk-delete-v1.0.0.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v1.0.0.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.13.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v1.0.0.zip
 ```
 
 Unzip → `chrome://extensions` → **Developer mode** → **Load unpacked** → choose the extracted folder.
