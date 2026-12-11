@@ -1,15 +1,24 @@
+:root {
+  --gbmd-font:
+    "Google Sans Flex", "Google Sans Text", "Google Sans", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
 #gbmd-root.gbmd-anchor {
   display: flex;
   flex-direction: column;
+  align-items: center;
   width: 100%;
   box-sizing: border-box;
   padding: 4px 12px 10px;
   gap: 6px;
+  font-family: var(--gbmd-font);
+  color: inherit;
 }
 
 /* Sibling slot under the "All" header row — do not restyle Angular list hosts */
 #gbmd-root[data-gbmd-injected] {
-  padding: 2px 12px 8px;
+  padding: 2px 12px 6px;
 }
 
 /* Checkboxes live in #gbmd-checkbox-rail — outside Gemini’s chat rows */
@@ -44,7 +53,15 @@
 
 .gbmd-anchor-btn {
   width: 100%;
-  font-family: "Google Sans", Roboto, sans-serif;
+  max-width: 100%;
+  padding: 5px 16px;
+  min-height: 32px;
+  font-family: var(--gbmd-font);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  letter-spacing: 0.00625em;
+  border-radius: 999px;
 }
 
 .gbmd-btn {
@@ -56,7 +73,7 @@
   cursor: pointer;
   text-align: center;
   transition: background-color 0.15s, color 0.15s;
-  font-family: inherit;
+  font-family: var(--gbmd-font);
 }
 
 .gbmd-btn-secondary {
@@ -154,20 +171,30 @@
   border-radius: 16px;
   background: #2b2b2f;
   color: #e8e8e8;
-  font-family: "Google Sans", Roboto, sans-serif;
+  font-family: var(--gbmd-font);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  letter-spacing: 0.00625em;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .gbmd-modal h2 {
   margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 500;
+  font-family: var(--gbmd-font);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.75rem;
+  letter-spacing: 0;
 }
 
 .gbmd-modal p {
   margin: 0 0 18px;
-  font-size: 14px;
-  line-height: 1.45;
+  font-family: var(--gbmd-font);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  letter-spacing: 0.00625em;
   opacity: 0.92;
 }
 
