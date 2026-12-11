@@ -15,7 +15,10 @@
   }
   if (!debug) return;
 
-  const CHAT_LINK_SEL = 'a[href*="/app/"]';
+  const CHATS_SECTION_SEL =
+    'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"]';
+  const CONVERSATION_SEL = 'gem-nav-list-item[data-test-id="conversation"]';
+  const CHAT_LINK_SEL = `${CONVERSATION_SEL} a[href^="/app/"]`;
 
   function leafLabel(el) {
     if (!el) return "";
@@ -71,27 +74,30 @@
   }
 
   function snapshot() {
-    const all = findLeafExact("All");
-    const recents = findLeafExact("Recents");
+    const section = document.querySelector(CHATS_SECTION_SEL);
+    const allTitle = section?.querySelector(".expandable-section-title");
+    const headerActions = section?.querySelector(".expandable-section-header-actions");
     const links = document.querySelectorAll(CHAT_LINK_SEL);
-    const options = document.querySelectorAll(
-      'button[aria-label*="option" i], button[aria-label*="More" i]',
-    );
+    const conversations = document.querySelectorAll(CONVERSATION_SEL);
+    const options = document.querySelectorAll('button[data-test-id="actions-menu-button"]');
+    const sampleItem = conversations[0];
+    const sampleLink = links[0];
     return {
       url: location.href,
-      all: all
-        ? { path: cssPath(all), styles: styleSnippet(all), parentPath: cssPath(all.parentElement) }
+      chatsSection: section ? { path: cssPath(section), storagekey: section.getAttribute("storagekey") } : null,
+      allTitle: allTitle
+        ? { text: leafLabel(allTitle), path: cssPath(allTitle), styles: styleSnippet(allTitle) }
         : null,
-      recents: recents
-        ? { path: cssPath(recents), styles: styleSnippet(recents) }
-        : null,
+      headerActions: headerActions ? cssPath(headerActions) : null,
+      conversations: conversations.length,
       chatLinks: links.length,
-      optionButtons: options.length,
-      sampleChat: links[0]
+      actionMenuButtons: options.length,
+      sampleChat: sampleLink
         ? {
-            path: cssPath(links[0]),
-            href: links[0].getAttribute("href"),
-            rowPath: cssPath(links[0].parentElement),
+            href: sampleLink.getAttribute("href"),
+            linkPath: cssPath(sampleLink),
+            itemPath: cssPath(sampleItem),
+            conversationId: sampleItem?.getAttribute("data-conversation-id") ?? null,
           }
         : null,
     };

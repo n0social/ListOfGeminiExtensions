@@ -7,6 +7,35 @@
   gap: 6px;
 }
 
+#gbmd-root.gbmd-anchor-inline {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 6px 0 0;
+  gap: 4px;
+}
+
+#gbmd-root.gbmd-anchor-inline .gbmd-anchor-btn {
+  width: auto;
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 16px;
+}
+
+#gbmd-root.gbmd-anchor-inline .gbmd-status {
+  display: none;
+}
+
+.gbmd-select-mode-item {
+  display: flex !important;
+  align-items: center;
+}
+
+.gbmd-select-mode-item > a.mat-mdc-list-item {
+  flex: 1;
+  min-width: 0;
+}
+
 .gbmd-anchor-btn {
   width: 100%;
   font-family: "Google Sans", Roboto, sans-serif;
