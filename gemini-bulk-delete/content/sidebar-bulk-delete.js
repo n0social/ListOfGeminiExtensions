@@ -24,6 +24,7 @@
   /** @type {Element | null} */
   let domObserverTarget = null;
   let domObserverSubtree = false;
+  let mountPollId = 0;
   let scrollListenerBound = false;
   /** @type {Element | null} */
   let scrollTarget = null;
@@ -74,6 +75,11 @@
     const section = getChatsSection();
     if (!section) return null;
     return section.querySelector(".expandable-section-header-row");
+  }
+
+  function isMultiselectMounted() {
+    const root = document.getElementById(ROOT_ID);
+    return !!(root && rootBelongsToChatsSection(root));
   }
 
   function rootBelongsToChatsSection(root) {
@@ -522,8 +528,11 @@
     domObserverTarget = null;
   }
 
-  /** Keep observation narrow: body (no subtree) until chats exist; then only the chats subtree. */
+  /**
+   * Narrow observation once mounted; until then watch body with subtree (SPA mounts deep).
+   */
   function pickDomObserverTarget() {
+    if (!isMultiselectMounted()) return document.body;
     const section = getChatsSection();
     if (!section) return document.body;
     if (selectMode) {
@@ -536,9 +545,35 @@
     return section;
   }
 
+  function shouldObserveSubtree(target) {
+    if (!isMultiselectMounted()) return true;
+    if (target === document.body) return true;
+    return Boolean(selectMode);
+  }
+
+  function stopMountPoll() {
+    if (!mountPollId) return;
+    window.clearInterval(mountPollId);
+    mountPollId = 0;
+  }
+
+  /** Cheap fallback if mutations are missed before the chats header exists. */
+  function ensureMountPoll() {
+    if (isMultiselectMounted()) {
+      stopMountPoll();
+      return;
+    }
+    if (mountPollId) return;
+    mountPollId = window.setInterval(() => {
+      mountRoot();
+      refreshDomObserver();
+      if (isMultiselectMounted()) stopMountPoll();
+    }, 1500);
+  }
+
   function refreshDomObserver() {
     const nextTarget = pickDomObserverTarget();
-    const nextSubtree = nextTarget !== document.body && selectMode;
+    const nextSubtree = shouldObserveSubtree(nextTarget);
     if (domObserver && domObserverTarget === nextTarget && domObserverSubtree === nextSubtree) {
       return;
     }
@@ -551,11 +586,11 @@
   }
 
   function runDomWork() {
-    const rootBefore = document.getElementById(ROOT_ID);
-    const mountedBefore = rootBefore && rootBelongsToChatsSection(rootBefore);
+    const mountedBefore = isMultiselectMounted();
     mountRoot();
-    const rootAfter = document.getElementById(ROOT_ID);
-    const mountedAfter = rootAfter && rootBelongsToChatsSection(rootAfter);
+    const mountedAfter = isMultiselectMounted();
+    if (mountedAfter) stopMountPoll();
+    else ensureMountPoll();
     if (!domObserver || mountedBefore !== mountedAfter) refreshDomObserver();
     if (selectMode) scheduleRailLayout(true);
   }
@@ -565,9 +600,7 @@
     workScheduled = true;
     window.requestAnimationFrame(() => {
       workScheduled = false;
-      const root = document.getElementById(ROOT_ID);
-      const mounted = root && rootBelongsToChatsSection(root);
-      if (!selectMode && mounted) {
+      if (!selectMode && isMultiselectMounted()) {
         mountRoot();
         return;
       }
@@ -576,16 +609,14 @@
   }
 
   function bootstrap() {
-    mountRoot();
-    refreshDomObserver();
+    runDomWork();
   }
 
   function startWhenIdle() {
     const run = () => bootstrap();
+    window.setTimeout(run, 0);
     if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(run, { timeout: 2500 });
-    } else {
-      window.setTimeout(run, 0);
+      requestIdleCallback(run, { timeout: 3000 });
     }
   }
 
