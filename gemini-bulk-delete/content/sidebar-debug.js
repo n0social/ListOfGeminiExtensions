@@ -17,8 +17,9 @@
 
   const CHATS_SECTION_SEL =
     'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"]';
+  const CONVERSATIONS_LIST_SEL = 'conversations-list[data-test-id="all-conversations"]';
   const CONVERSATION_SEL = 'gem-nav-list-item[data-test-id="conversation"]';
-  const CHAT_LINK_SEL = `${CONVERSATION_SEL} a[href^="/app/"]`;
+  const CHAT_LINK_SEL = `${CONVERSATIONS_LIST_SEL} ${CONVERSATION_SEL} a[href^="/app/"]`;
 
   function leafLabel(el) {
     if (!el) return "";
@@ -78,7 +79,10 @@
     const allTitle = section?.querySelector(".expandable-section-title");
     const headerActions = section?.querySelector(".expandable-section-header-actions");
     const links = document.querySelectorAll(CHAT_LINK_SEL);
-    const conversations = document.querySelectorAll(CONVERSATION_SEL);
+    const convList = document.querySelector(CONVERSATIONS_LIST_SEL);
+    const conversations = convList
+      ? convList.querySelectorAll(CONVERSATION_SEL)
+      : document.querySelectorAll(CONVERSATION_SEL);
     const options = document.querySelectorAll('button[data-test-id="actions-menu-button"]');
     const sampleItem = conversations[0];
     const sampleLink = links[0];

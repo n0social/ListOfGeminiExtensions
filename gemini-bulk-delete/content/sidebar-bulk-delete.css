@@ -16,7 +16,7 @@ gem-nav-list-item.gbmd-select-mode-item {
   position: relative;
 }
 
-gem-nav-list-item.gbmd-select-mode-item a.mat-mdc-list-item {
+conversations-list.gbmd-select-active gem-nav-list-item.gbmd-select-mode-item a.mat-mdc-list-item {
   padding-left: 34px;
 }
 

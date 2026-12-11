@@ -13,10 +13,10 @@ This extension fills the gap: **checkbox multi-select** on the **All** chats lis
 
 ## Download (GitHub)
 
-**[gemini-bulk-delete-v0.1.3.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.3.zip)**
+**[gemini-bulk-delete-v0.1.4.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.4.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.3.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.4.zip
 ```
 
 Unzip → `chrome://extensions` → **Developer mode** → **Load unpacked** → choose the extracted folder.
@@ -52,7 +52,7 @@ Add `?gbmd_debug=1` to the URL, or in the console: `localStorage.gbmd_debug = '1
 
 ## Limits
 
-- Relies on Gemini’s DOM (`data-test-id="conversation"`, **All** section header). Google UI changes may require an update.
+- Relies on Gemini’s DOM (`conversations-list[data-test-id="all-conversations"]`, `data-conversation-id`, **All** header). Selection is keyed by conversation id so infinite-scroll recycling does not mix up titles and links. Google UI changes may require an update.
 - English **Delete** labels on menus/dialogs (other locales may need selector updates).
 - Deleting the **currently open** chat can behave oddly; prefer deleting others first.
 

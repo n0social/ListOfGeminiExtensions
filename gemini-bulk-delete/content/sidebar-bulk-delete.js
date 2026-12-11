@@ -8,6 +8,7 @@
   const ROOT_ID = "gbmd-root";
   const CHATS_SECTION_SEL =
     'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"]';
+  const CONVERSATIONS_LIST_SEL = 'conversations-list[data-test-id="all-conversations"]';
   const CONVERSATION_SEL = 'gem-nav-list-item[data-test-id="conversation"]';
   const ACTIONS_BTN_SEL = 'button[data-test-id="actions-menu-button"]';
 
@@ -15,27 +16,47 @@
   let deleting = false;
   let cancelRequested = false;
   let observerScheduled = false;
+  /** @type {Set<string>} stable conversation ids (c_…) */
+  const selectedIds = new Set();
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   function selectedCount() {
-    return document.querySelectorAll(".gbmd-chat-checkbox:checked").length;
+    return selectedIds.size;
   }
 
   function getChatsSection() {
     return document.querySelector(CHATS_SECTION_SEL);
   }
 
-  function getConversationItems() {
-    const section = getChatsSection();
-    if (!section) return [];
-    return section.querySelectorAll(CONVERSATION_SEL);
+  function getConversationsList() {
+    return getChatsSection()?.querySelector(CONVERSATIONS_LIST_SEL) ?? null;
   }
 
-  /**
-   * Insert between the "All" header row and the chat list — never inside
-   * header-actions (Angular projects that slot; foreign nodes can break the section).
-   */
+  /** Only rows in the live "Recent chats" list (avoids stale/hidden copies). */
+  function getConversationItems() {
+    const list = getConversationsList();
+    if (!list) return [];
+    return Array.from(list.querySelectorAll(CONVERSATION_SEL));
+  }
+
+  function conversationIdForItem(item) {
+    const fromAttr = item?.getAttribute("data-conversation-id");
+    if (fromAttr) return fromAttr;
+    const link = item?.querySelector('a[href^="/app/"]');
+    const href = link?.getAttribute("href") ?? "";
+    const m = href.match(/\/app\/([^/?#]+)/);
+    return m ? `c_${m[1]}` : null;
+  }
+
+  function isNodeVisible(el) {
+    if (!el?.isConnected) return false;
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 || rect.height > 0;
+  }
+
   function findInjectionPoint() {
     const section = getChatsSection();
     if (!section) return null;
@@ -95,12 +116,24 @@
     }
   }
 
+  function removeAllCheckboxUi() {
+    for (const wrap of document.querySelectorAll(".gbmd-checkbox-wrapper[data-gbmd-checkbox]")) {
+      wrap.remove();
+    }
+    for (const item of document.querySelectorAll(`${CONVERSATION_SEL}.gbmd-select-mode-item`)) {
+      item.classList.remove("gbmd-select-mode-item");
+    }
+    const list = getConversationsList();
+    list?.classList.remove("gbmd-select-active");
+  }
+
   function setSelectMode(on) {
     selectMode = on;
     if (!on) {
-      document.querySelectorAll(".gbmd-chat-checkbox").forEach((cb) => {
-        cb.checked = false;
-      });
+      selectedIds.clear();
+      removeAllCheckboxUi();
+    } else {
+      getConversationsList()?.classList.add("gbmd-select-active");
     }
     syncCheckboxes();
     updatePrimaryButton();
@@ -205,52 +238,86 @@
     }
   }
 
-  function ensureCheckboxOnItem(item) {
-    let wrap = item.querySelector(":scope > .gbmd-checkbox-wrapper");
+  function bindCheckbox(cb, conversationId) {
+    cb.dataset.conversationId = conversationId;
+    cb.checked = selectedIds.has(conversationId);
+    cb.onchange = () => {
+      if (cb.checked) selectedIds.add(conversationId);
+      else selectedIds.delete(conversationId);
+      updatePrimaryButton();
+    };
+  }
+
+  function ensureCheckboxOnItem(item, conversationId) {
+    let wrap = item.querySelector(":scope > .gbmd-checkbox-wrapper[data-gbmd-checkbox]");
+    let cb;
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.className = "gbmd-checkbox-wrapper";
       wrap.setAttribute("data-gbmd-checkbox", "true");
-      const cb = document.createElement("input");
+      cb = document.createElement("input");
       cb.type = "checkbox";
       cb.className = "gbmd-chat-checkbox";
       cb.addEventListener("click", (e) => e.stopPropagation());
-      cb.addEventListener("change", () => updatePrimaryButton());
       wrap.appendChild(cb);
       item.appendChild(wrap);
+    } else {
+      cb = wrap.querySelector("input.gbmd-chat-checkbox");
     }
+    if (cb) bindCheckbox(cb, conversationId);
     return wrap;
   }
 
   function syncCheckboxes() {
+    if (!selectMode) return;
+
+    const list = getConversationsList();
+    if (!list) return;
+
+    const liveIds = new Set();
     for (const item of getConversationItems()) {
+      if (!isNodeVisible(item)) continue;
       const link = item.querySelector('a[href^="/app/"]');
       if (!link) continue;
+      const conversationId = conversationIdForItem(item);
+      if (!conversationId) continue;
 
-      if (selectMode) {
-        const wrap = ensureCheckboxOnItem(item);
-        wrap.hidden = false;
-        item.classList.add("gbmd-select-mode-item");
-      } else {
-        const wrap = item.querySelector(":scope > .gbmd-checkbox-wrapper");
-        if (wrap) {
-          wrap.hidden = true;
-          const cb = wrap.querySelector("input");
-          if (cb) cb.checked = false;
-        }
-        item.classList.remove("gbmd-select-mode-item");
+      liveIds.add(conversationId);
+      const wrap = ensureCheckboxOnItem(item, conversationId);
+      wrap.hidden = false;
+      item.classList.add("gbmd-select-mode-item");
+    }
+
+    // Drop checkboxes on recycled virtual rows that no longer match our id map
+    for (const wrap of list.querySelectorAll(":scope .gbmd-checkbox-wrapper[data-gbmd-checkbox]")) {
+      const item = wrap.closest(CONVERSATION_SEL);
+      const id = item ? conversationIdForItem(item) : null;
+      const cb = wrap.querySelector("input");
+      if (!item || !id || !liveIds.has(id)) {
+        if (cb?.dataset.conversationId) selectedIds.delete(cb.dataset.conversationId);
+        wrap.remove();
+        item?.classList.remove("gbmd-select-mode-item");
       }
     }
+
     updatePrimaryButton();
   }
 
-  function conversationItemForCheckbox(checkbox) {
-    return checkbox.closest(CONVERSATION_SEL);
+  function findConversationItemById(conversationId) {
+    const list = getConversationsList();
+    if (!list || !conversationId) return null;
+    const item = list.querySelector(`${CONVERSATION_SEL}[data-conversation-id="${conversationId}"]`);
+    if (item) return item;
+    const suffix = conversationId.replace(/^c_/, "");
+    return list.querySelector(`${CONVERSATION_SEL} a[href="/app/${suffix}"]`)?.closest(CONVERSATION_SEL) ?? null;
   }
 
-  async function deleteOneChat(checkbox) {
-    const item = conversationItemForCheckbox(checkbox);
+  async function deleteOneConversation(conversationId) {
+    const item = findConversationItemById(conversationId);
     if (!item) return false;
+
+    item.scrollIntoView({ block: "nearest" });
+    await sleep(120);
 
     item.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
     item.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
@@ -278,15 +345,16 @@
     }
     confirm.click();
     await sleep(950);
+    selectedIds.delete(conversationId);
     return true;
   }
 
   async function runBulkDelete() {
     if (deleting) return;
-    const checked = Array.from(document.querySelectorAll(".gbmd-chat-checkbox:checked"));
-    if (!checked.length) return;
+    const ids = [...selectedIds];
+    if (!ids.length) return;
 
-    const ok = await showConfirmModal(checked.length);
+    const ok = await showConfirmModal(ids.length);
     if (!ok) return;
 
     deleting = true;
@@ -299,10 +367,10 @@
 
     let deleted = 0;
     let fail = 0;
-    for (let i = 0; i < checked.length; i++) {
+    for (let i = 0; i < ids.length; i++) {
       if (cancelRequested) break;
-      setStatus(`Deleting ${i + 1} / ${checked.length}…`);
-      const success = await deleteOneChat(checked[i]);
+      setStatus(`Deleting ${i + 1} / ${ids.length}…`);
+      const success = await deleteOneConversation(ids[i]);
       if (success) deleted += 1;
       else fail += 1;
     }
@@ -332,4 +400,11 @@
   observer.observe(document.body, { childList: true, subtree: true });
   ensureModal();
   setTimeout(mountRoot, 800);
+
+  const scrollRoot =
+    document.querySelector("infinite-scroller") ||
+    document.querySelector("[data-test-id='overflow-container']");
+  scrollRoot?.addEventListener("scroll", () => {
+    if (selectMode) syncCheckboxes();
+  }, { passive: true });
 })();
