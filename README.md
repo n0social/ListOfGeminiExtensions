@@ -16,9 +16,9 @@ Each folder is a **separate** Chrome extension (own `manifest.json`). Download a
 | ----------- | ------------- | ------------ |
 | **AiRemover** (`extension/`) | Classic Google Search — hide AI Overview, AI Mode tab, Gemini rail | [**airemover-v0.2.0.zip**](dist/airemover-v0.2.0.zip) |
 | **Insearch Chat** (`gemini-enhancer/`) | Google Search — Ask anything opens AI Mode on the right | [**gemini-enhancer-v0.6.0.16.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.16.zip) · [docs](docs/GEMINI_ENHANCER.md) |
-| **Gemini Bulk Delete** (`gemini-bulk-delete/`) | gemini.google.com — multi-select sidebar chats and bulk delete | [**gemini-bulk-delete-v0.1.10.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.10.zip) · [docs](docs/GEMINI_BULK_DELETE.md) |
+| **Gemini Bulk Delete** (`gemini-bulk-delete/`) | gemini.google.com — multi-select sidebar chats and bulk delete | [**gemini-bulk-delete-v0.1.11.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.11.zip) · [docs](docs/GEMINI_BULK_DELETE.md) |
 
-[![](https://img.shields.io/badge/Download-Gemini%20Bulk%20Delete%20v0.1.10-blue)](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.10.zip)
+[![](https://img.shields.io/badge/Download-Gemini%20Bulk%20Delete%20v0.1.10-blue)](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.11.zip)
 
 ## What it removes on Google
 
