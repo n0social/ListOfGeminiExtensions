@@ -9,12 +9,12 @@
   const CHATS_SECTION_SEL =
     'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"]';
   const CONVERSATION_SEL = 'gem-nav-list-item[data-test-id="conversation"]';
-  const CHAT_LINK_SEL = `${CONVERSATION_SEL} a[href^="/app/"]`;
   const ACTIONS_BTN_SEL = 'button[data-test-id="actions-menu-button"]';
 
   let selectMode = false;
   let deleting = false;
   let cancelRequested = false;
+  let observerScheduled = false;
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -28,40 +28,24 @@
 
   function getConversationItems() {
     const section = getChatsSection();
-    const scope = section || document;
-    return scope.querySelectorAll(CONVERSATION_SEL);
+    if (!section) return [];
+    return section.querySelectorAll(CONVERSATION_SEL);
   }
 
-  /** Inject next to the filter on the "All" chats header row. */
-  function findAnchorHost() {
+  /**
+   * Insert between the "All" header row and the chat list — never inside
+   * header-actions (Angular projects that slot; foreign nodes can break the section).
+   */
+  function findInjectionPoint() {
     const section = getChatsSection();
     if (!section) return null;
-    return (
-      section.querySelector(".chats-header-actions") ||
-      section.querySelector(".expandable-section-header-actions")
-    );
+    return section.querySelector(".expandable-section-header-row");
   }
 
-  function findLeafExact(text) {
-    const want = text.trim();
-    const nodes = document.querySelectorAll("div, span, p, h1, h2, h3, button");
-    return Array.from(nodes).find(
-      (el) => el.children.length === 0 && el.textContent.trim() === want,
-    );
-  }
-
-  /** Legacy fallback while the chats list is still loading. */
-  function findAnchorFallback() {
-    const header = findLeafExact("All");
-    if (!header) return null;
-    let anchor = header;
-    while (anchor.parentElement) {
-      const row = anchor.closest(".expandable-section-header-row");
-      if (row) return row;
-      if (anchor.parentElement.textContent.trim().length > 160) break;
-      anchor = anchor.parentElement;
-    }
-    return header.parentElement;
+  function rootBelongsToChatsSection(root) {
+    const section = getChatsSection();
+    if (!section || !root) return false;
+    return section.contains(root);
   }
 
   function findByText(selector, text) {
@@ -118,9 +102,6 @@
         cb.checked = false;
       });
     }
-    document.querySelectorAll(CONVERSATION_SEL).forEach((item) => {
-      item.classList.toggle("gbmd-select-mode-item", on);
-    });
     syncCheckboxes();
     updatePrimaryButton();
   }
@@ -172,30 +153,28 @@
     });
   }
 
-  function injectUi() {
-    const existing = document.getElementById(ROOT_ID);
-    if (existing) {
+  function mountRoot() {
+    let root = document.getElementById(ROOT_ID);
+    const headerRow = findInjectionPoint();
+    if (!headerRow) return;
+
+    if (root) {
+      if (!rootBelongsToChatsSection(root)) {
+        headerRow.insertAdjacentElement("afterend", root);
+      }
       updatePrimaryButton();
       return;
     }
 
-    const host = findAnchorHost() || findAnchorFallback();
-    if (!host) return;
-
-    const inline = Boolean(findAnchorHost());
-    const root = document.createElement("div");
+    root = document.createElement("div");
     root.id = ROOT_ID;
-    root.className = inline ? "gbmd-anchor gbmd-anchor-inline" : "gbmd-anchor";
+    root.className = "gbmd-anchor";
+    root.setAttribute("data-gbmd-injected", "true");
     root.innerHTML = `
       <button type="button" class="gbmd-btn gbmd-btn-secondary gbmd-anchor-btn" id="gbmd-primary-btn">Multiselect</button>
       <p class="gbmd-status" id="gbmd-status" hidden></p>
     `;
-
-    if (inline) {
-      host.prepend(root);
-    } else {
-      host.insertAdjacentElement("afterend", root);
-    }
+    headerRow.insertAdjacentElement("afterend", root);
 
     document.getElementById("gbmd-primary-btn").addEventListener("click", () => {
       if (deleting) return;
@@ -231,13 +210,14 @@
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.className = "gbmd-checkbox-wrapper";
+      wrap.setAttribute("data-gbmd-checkbox", "true");
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.className = "gbmd-chat-checkbox";
       cb.addEventListener("click", (e) => e.stopPropagation());
       cb.addEventListener("change", () => updatePrimaryButton());
       wrap.appendChild(cb);
-      item.insertBefore(wrap, item.firstChild);
+      item.appendChild(wrap);
     }
     return wrap;
   }
@@ -249,12 +229,12 @@
 
       if (selectMode) {
         const wrap = ensureCheckboxOnItem(item);
-        wrap.style.display = "inline-flex";
+        wrap.hidden = false;
         item.classList.add("gbmd-select-mode-item");
       } else {
         const wrap = item.querySelector(":scope > .gbmd-checkbox-wrapper");
         if (wrap) {
-          wrap.style.display = "none";
+          wrap.hidden = true;
           const cb = wrap.querySelector("input");
           if (cb) cb.checked = false;
         }
@@ -338,12 +318,18 @@
     window.setTimeout(() => setStatus(""), 4000);
   }
 
-  const observer = new MutationObserver(() => {
-    injectUi();
-    if (selectMode) syncCheckboxes();
-  });
+  function onDomChange() {
+    if (observerScheduled) return;
+    observerScheduled = true;
+    window.requestAnimationFrame(() => {
+      observerScheduled = false;
+      mountRoot();
+      if (selectMode) syncCheckboxes();
+    });
+  }
 
+  const observer = new MutationObserver(onDomChange);
   observer.observe(document.body, { childList: true, subtree: true });
   ensureModal();
-  setTimeout(injectUi, 800);
+  setTimeout(mountRoot, 800);
 })();

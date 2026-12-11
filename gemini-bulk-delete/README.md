@@ -29,7 +29,7 @@ Unzip → `chrome://extensions` → **Developer mode** → **Load unpacked** →
 ## Use
 
 1. Open **gemini.google.com** and open the left sidebar.
-2. Tap **Multiselect** next to the filter on the **All** section header.
+2. Tap **Multiselect** on the bar directly under the **All** section header (above your chat list).
 3. Check the chats you want to remove.
 4. The button becomes **Delete?** — tap it → **Confirm** or **Deny** in the popup.
 5. With nothing selected, tap **Multiselect** again to exit selection mode.

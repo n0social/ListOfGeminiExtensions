@@ -7,33 +7,33 @@
   gap: 6px;
 }
 
-#gbmd-root.gbmd-anchor-inline {
-  width: auto;
-  flex-direction: row;
+/* Sibling slot under the "All" header row — do not restyle Angular list hosts */
+#gbmd-root[data-gbmd-injected] {
+  padding: 2px 12px 8px;
+}
+
+gem-nav-list-item.gbmd-select-mode-item {
+  position: relative;
+}
+
+gem-nav-list-item.gbmd-select-mode-item a.mat-mdc-list-item {
+  padding-left: 34px;
+}
+
+gem-nav-list-item .gbmd-checkbox-wrapper {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
   align-items: center;
-  padding: 0 6px 0 0;
-  gap: 4px;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: auto;
 }
 
-#gbmd-root.gbmd-anchor-inline .gbmd-anchor-btn {
-  width: auto;
-  padding: 6px 12px;
-  font-size: 12px;
-  border-radius: 16px;
-}
-
-#gbmd-root.gbmd-anchor-inline .gbmd-status {
-  display: none;
-}
-
-.gbmd-select-mode-item {
-  display: flex !important;
-  align-items: center;
-}
-
-.gbmd-select-mode-item > a.mat-mdc-list-item {
-  flex: 1;
-  min-width: 0;
+gem-nav-list-item .gbmd-checkbox-wrapper[hidden] {
+  display: none !important;
 }
 
 .gbmd-anchor-btn {
@@ -86,15 +86,6 @@
 .gbmd-row-flex > a {
   flex: 1;
   min-width: 0;
-}
-
-.gbmd-checkbox-wrapper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-right: 8px;
-  flex-shrink: 0;
-  z-index: 10;
 }
 
 .gbmd-chat-checkbox {
