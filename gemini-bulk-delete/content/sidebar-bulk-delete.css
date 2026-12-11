@@ -28,6 +28,8 @@
   z-index: 2147483640;
   pointer-events: none;
   overflow: visible;
+  /* Rail is outside the sidebar tree — don’t rely on inherited currentColor */
+  color: #e8eaed;
 }
 
 #gbmd-checkbox-rail[hidden] {
@@ -121,13 +123,13 @@
   padding: 0;
   cursor: pointer;
   border-radius: 6px;
-  border: 1.5px solid color-mix(in srgb, currentColor 42%, transparent);
+  border: 1.5px solid rgba(232, 234, 237, 0.5);
   background: transparent;
   transition: border-color 0.12s ease;
 }
 
 .gbmd-chat-checkbox:hover {
-  border-color: color-mix(in srgb, currentColor 65%, transparent);
+  border-color: rgba(232, 234, 237, 0.72);
 }
 
 .gbmd-chat-checkbox:checked {
