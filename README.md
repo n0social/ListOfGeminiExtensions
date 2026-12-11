@@ -8,10 +8,17 @@ Use it when you want to remember what searching felt like before AI Overviews, t
 - **Permissions:** `storage` only (saved toggles); runs only on Google `/search` pages
 - **Privacy:** No analytics, no network calls — see [PRIVACY.md](PRIVACY.md)
 
-### Also in this repo: Gemini Enhancer Tool — Insearch Chat
+## Extensions in this repo
 
-Extension **`gemini-enhancer/`** — **Ask anything** opens **AI Mode on the right**; web results stay on the left.  
-Download: [**gemini-enhancer-v0.6.0.16.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.16.zip) · [docs/GEMINI_ENHANCER.md](docs/GEMINI_ENHANCER.md)
+Each folder is a **separate** Chrome extension (own `manifest.json`). Download a ZIP, unzip, then **Load unpacked** in Chrome.
+
+| Extension | What it does | Latest ZIP |
+| ----------- | ------------- | ------------ |
+| **AiRemover** (`extension/`) | Classic Google Search — hide AI Overview, AI Mode tab, Gemini rail | [**airemover-v0.2.0.zip**](dist/airemover-v0.2.0.zip) |
+| **Insearch Chat** (`gemini-enhancer/`) | Google Search — Ask anything opens AI Mode on the right | [**gemini-enhancer-v0.6.0.16.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-enhancer-v0.6.0.16.zip) · [docs](docs/GEMINI_ENHANCER.md) |
+| **Gemini Bulk Delete** (`gemini-bulk-delete/`) | gemini.google.com — multi-select sidebar chats and bulk delete | [**gemini-bulk-delete-v0.1.2.zip**](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.2.zip) · [docs](docs/GEMINI_BULK_DELETE.md) |
+
+[![](https://img.shields.io/badge/Download-Gemini%20Bulk%20Delete%20v0.1.2-blue)](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.2.zip)
 
 ## What it removes on Google
 
@@ -101,15 +108,18 @@ Google changes markup often; if something slips through, open an issue with your
 ## Development
 
 ```text
-extension/          # AiRemover (Google Search)
-gemini-enhancer/    # Gemini on Chrome (gemini.google.com)
+extension/            # AiRemover (Google Search)
+gemini-enhancer/      # Insearch Chat (Google Search + AI Mode split)
+gemini-bulk-delete/   # Gemini Bulk Delete (gemini.google.com sidebar)
 scripts/
   package-extension.sh
   package-gemini-enhancer.sh
-dist/               # Released .zip builds
-store-assets/       # AiRemover store assets
+  package-gemini-bulk-delete.sh
+dist/                 # Released .zip builds (download from GitHub)
+store-assets/
 docs/
   GEMINI_ENHANCER.md
+  GEMINI_BULK_DELETE.md
 ```
 
 Validation checklist for manual QA:

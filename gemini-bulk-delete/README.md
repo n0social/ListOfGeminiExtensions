@@ -9,9 +9,19 @@ Chrome extension for **[gemini.google.com](https://gemini.google.com)** when you
 - **One chat at a time** — ⋮ → Delete on each row (what you’re doing today).
 - **Bulk by time only** — [Gemini History](https://myactivity.google.com/product/gemini) or Settings → delete *Last hour*, *Last day*, *All time*, or a *custom range* (not pick-and-choose).
 
-This extension fills the gap: **checkbox multi-select** in the left **Recents** list, then **Delete selected** (still uses Gemini’s own delete + confirm, paced one-by-one).
+This extension fills the gap: **checkbox multi-select** on the **All** chats list, then **Delete?** (still uses Gemini’s own delete + confirm, paced one-by-one).
 
-## Install (development)
+## Download (GitHub)
+
+**[gemini-bulk-delete-v0.1.2.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.2.zip)**
+
+```
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.2.zip
+```
+
+Unzip → `chrome://extensions` → **Developer mode** → **Load unpacked** → choose the extracted folder.
+
+## Install from source
 
 1. `chrome://extensions` → **Developer mode** → **Load unpacked**
 2. Select this `gemini-bulk-delete/` folder
@@ -19,7 +29,7 @@ This extension fills the gap: **checkbox multi-select** in the left **Recents** 
 ## Use
 
 1. Open **gemini.google.com** and open the left sidebar.
-2. Tap **Multiselect** (injected below **All**, or **Recents** if **All** is missing).
+2. Tap **Multiselect** next to the filter on the **All** section header.
 3. Check the chats you want to remove.
 4. The button becomes **Delete?** — tap it → **Confirm** or **Deny** in the popup.
 5. With nothing selected, tap **Multiselect** again to exit selection mode.
@@ -30,7 +40,7 @@ Scroll the sidebar to load older chats before selecting.
 
 Add `?gbmd_debug=1` to the URL, or in the console: `localStorage.gbmd_debug = '1'` then reload.
 
-- Bottom-right panel shows **All** / **Recents** paths and sample chat row selectors.
+- Bottom-right panel shows the **All** chats section paths and conversation row counts.
 - **Click any element** to log CSS path + computed styles (Copy button exports JSON).
 - Console: `GBMD_debugSnapshot()`
 
@@ -42,7 +52,7 @@ Add `?gbmd_debug=1` to the URL, or in the console: `localStorage.gbmd_debug = '1
 
 ## Limits
 
-- Relies on Gemini’s DOM (selectors like `a[href*="/app/"]`, Recents header text). Google UI changes may require an update.
+- Relies on Gemini’s DOM (`data-test-id="conversation"`, **All** section header). Google UI changes may require an update.
 - English **Delete** labels on menus/dialogs (other locales may need selector updates).
 - Deleting the **currently open** chat can behave oddly; prefer deleting others first.
 
@@ -51,5 +61,7 @@ Add `?gbmd_debug=1` to the URL, or in the console: `localStorage.gbmd_debug = '1
 ```bash
 ./scripts/package-gemini-bulk-delete.sh
 ```
+
+→ `dist/gemini-bulk-delete-v*.zip` (committed on `main` for GitHub download).
 
 Not affiliated with Google.
