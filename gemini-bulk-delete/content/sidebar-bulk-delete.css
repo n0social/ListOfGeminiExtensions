@@ -27,12 +27,15 @@
 
 #gbmd-checkbox-rail .gbmd-checkbox-wrapper {
   position: fixed;
-  transform: translate(-50%, -50%);
+  top: 0;
+  left: 0;
+  transform: translate(var(--gbmd-x, -9999px), var(--gbmd-y, -9999px)) translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   pointer-events: auto;
   z-index: 1;
+  will-change: transform;
 }
 
 #gbmd-checkbox-rail .gbmd-checkbox-wrapper[hidden] {
