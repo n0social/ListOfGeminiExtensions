@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Bulk Delete — Multi-select chats",
+  "version": "0.1.0",
+  "description": "Select multiple Gemini sidebar chats and delete them in one batch—no more one-by-one ⋮ menus.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Gemini Bulk Delete"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "css": ["content/sidebar-bulk-delete.css"],
+      "js": ["content/sidebar-bulk-delete.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
