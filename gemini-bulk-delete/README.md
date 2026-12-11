@@ -19,11 +19,20 @@ This extension fills the gap: **checkbox multi-select** in the left **Recents** 
 ## Use
 
 1. Open **gemini.google.com** and open the left sidebar.
-2. Under **Recents**, turn on **Multi-select delete**.
-3. Check chats (or **All visible** / **Latest 100**).
-4. **Delete selected** → confirm. Use **Cancel** to stop mid-batch.
+2. Tap **Multiselect** (injected below **All**, or **Recents** if **All** is missing).
+3. Check the chats you want to remove.
+4. The button becomes **Delete?** — tap it → **Confirm** or **Deny** in the popup.
+5. With nothing selected, tap **Multiselect** again to exit selection mode.
 
-Scroll the sidebar to load older chats before **All visible** if your list is virtualized.
+Scroll the sidebar to load older chats before selecting.
+
+## Debug (find CSS / DOM for anchoring)
+
+Add `?gbmd_debug=1` to the URL, or in the console: `localStorage.gbmd_debug = '1'` then reload.
+
+- Bottom-right panel shows **All** / **Recents** paths and sample chat row selectors.
+- **Click any element** to log CSS path + computed styles (Copy button exports JSON).
+- Console: `GBMD_debugSnapshot()`
 
 ## Privacy
 

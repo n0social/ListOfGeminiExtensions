@@ -1,119 +1,37 @@
-#gbmd-sidebar-root {
+#gbmd-root.gbmd-anchor {
   display: flex;
   flex-direction: column;
   width: 100%;
-  flex-shrink: 0;
   box-sizing: border-box;
-  margin-bottom: 4px;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  padding: 4px 12px 10px;
+  gap: 6px;
 }
 
-.gbmd-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.gbmd-anchor-btn {
   width: 100%;
-  padding: 8px 14px;
   font-family: "Google Sans", Roboto, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  box-sizing: border-box;
-  color: inherit;
-}
-
-.gbmd-toggle-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.gbmd-switch {
-  position: relative;
-  display: inline-block;
-  width: 42px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.gbmd-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.gbmd-slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background-color: #444746;
-  transition: 0.2s ease-in-out;
-  border-radius: 24px;
-}
-
-.gbmd-slider::before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 4px;
-  bottom: 4px;
-  background-color: #c4c7c5;
-  transition: 0.2s ease-in-out;
-  border-radius: 50%;
-}
-
-.gbmd-switch input:checked + .gbmd-slider {
-  background-color: #a8c7fa;
-}
-
-.gbmd-switch input:checked + .gbmd-slider::before {
-  transform: translateX(18px);
-  background-color: #042e6f;
-}
-
-.gbmd-action-panel {
-  flex-direction: column;
-  gap: 8px;
-  padding: 4px 14px 14px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.gbmd-actions-row {
-  display: flex;
-  gap: 8px;
-  width: 100%;
 }
 
 .gbmd-btn {
   border: none;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border-radius: 20px;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   text-align: center;
-  transition: background-color 0.15s;
-  flex: 1;
-}
-
-.gbmd-btn-primary {
-  background-color: #0b57d0;
-  color: #fff;
-}
-
-.gbmd-btn-primary:hover {
-  background-color: #1b6ef3;
+  transition: background-color 0.15s, color 0.15s;
+  font-family: inherit;
 }
 
 .gbmd-btn-secondary {
-  background-color: transparent;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
   color: inherit;
-  border: 1px solid #444746;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .gbmd-btn-secondary:hover {
-  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .gbmd-btn-danger {
@@ -126,7 +44,7 @@
 }
 
 .gbmd-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -160,6 +78,93 @@
 .gbmd-status {
   font-size: 12px;
   opacity: 0.85;
-  padding: 0 2px 4px;
-  min-height: 1.2em;
+  margin: 0;
+}
+
+/* Confirm modal */
+.gbmd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.gbmd-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.gbmd-modal {
+  width: min(400px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: #2b2b2f;
+  color: #e8e8e8;
+  font-family: "Google Sans", Roboto, sans-serif;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.gbmd-modal h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.gbmd-modal p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+.gbmd-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.gbmd-modal-actions .gbmd-btn {
+  min-width: 96px;
+}
+
+/* Debug panel (?gbmd_debug=1) */
+#gbmd-debug-panel {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2147483647;
+  width: min(420px, calc(100vw - 24px));
+  max-height: 45vh;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #a7f3d0;
+  font: 11px/1.4 ui-monospace, monospace;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+#gbmd-debug-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+#gbmd-debug-panel button {
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#gbmd-debug-panel pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 8px 0 0;
+}
+
+.gbmd-debug-hint {
+  margin: 0;
+  opacity: 0.85;
 }
