@@ -8,7 +8,9 @@
   const ROOT_ID = "gbmd-root";
   const RAIL_ID = "gbmd-checkbox-rail";
   const CHATS_SECTION_SEL =
-    'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"]';
+    'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"], expandable-section[storageKey="chats"]';
+  const CHATS_TOGGLE_SEL =
+    'button.expandable-section-header[aria-controls="sidenav-section-content-chats"], button.expandable-section-header[aria-controls*="chat"]';
   const CONVERSATIONS_LIST_SEL = 'conversations-list[data-test-id="all-conversations"]';
   const CONVERSATION_SEL = 'gem-nav-list-item[data-test-id="conversation"]';
   const ACTIONS_BTN_SEL = 'button[data-test-id="actions-menu-button"]';
@@ -40,7 +42,12 @@
   }
 
   function getChatsSection() {
-    return document.querySelector(CHATS_SECTION_SEL);
+    const section = document.querySelector(CHATS_SECTION_SEL);
+    if (section) return section;
+    const list = document.querySelector(CONVERSATIONS_LIST_SEL);
+    if (list) return list.closest("expandable-section");
+    const toggle = document.querySelector(CHATS_TOGGLE_SEL);
+    return toggle?.closest("expandable-section") ?? null;
   }
 
   function getConversationsList() {
@@ -71,15 +78,47 @@
     return rect.width > 0 || rect.height > 0;
   }
 
+  /**
+   * @returns {{ el: Element, position: "afterend" | "beforebegin" | "afterbegin" } | null}
+   */
   function findInjectionPoint() {
     const section = getChatsSection();
     if (!section) return null;
-    return section.querySelector(".expandable-section-header-row");
+
+    const headerRow = section.querySelector(".expandable-section-header-row");
+    if (headerRow) return { el: headerRow, position: "afterend" };
+
+    const toggle = section.querySelector(CHATS_TOGGLE_SEL);
+    if (toggle) {
+      const row = toggle.closest(".expandable-section-header-row");
+      return { el: row || toggle, position: "afterend" };
+    }
+
+    const sectionContent = section.querySelector(
+      "#sidenav-section-content-chats, [id*='sidenav-section-content-chats']",
+    );
+    if (sectionContent) return { el: sectionContent, position: "afterbegin" };
+
+    const list = section.querySelector(CONVERSATIONS_LIST_SEL);
+    if (list) return { el: list, position: "beforebegin" };
+
+    return null;
+  }
+
+  function insertAtAnchor(root, anchor) {
+    const { el, position } = anchor;
+    el.insertAdjacentElement(position, root);
+  }
+
+  function isRootPlaced() {
+    const root = document.getElementById(ROOT_ID);
+    return !!(root && rootBelongsToChatsSection(root));
   }
 
   function isMultiselectMounted() {
     const root = document.getElementById(ROOT_ID);
-    return !!(root && rootBelongsToChatsSection(root));
+    if (!root || !rootBelongsToChatsSection(root)) return false;
+    return isNodeVisible(root);
   }
 
   function rootBelongsToChatsSection(root) {
@@ -236,12 +275,14 @@
 
   function mountRoot() {
     let root = document.getElementById(ROOT_ID);
-    const headerRow = findInjectionPoint();
-    if (!headerRow) return;
+    const anchor = findInjectionPoint();
+    if (!anchor) return;
 
     if (root) {
       if (!rootBelongsToChatsSection(root)) {
-        headerRow.insertAdjacentElement("afterend", root);
+        insertAtAnchor(root, anchor);
+      } else if (!isNodeVisible(root)) {
+        insertAtAnchor(root, anchor);
       }
       updatePrimaryButton();
       return;
@@ -255,7 +296,7 @@
       <button type="button" class="gbmd-btn gbmd-btn-secondary gbmd-anchor-btn" id="gbmd-primary-btn">Multiselect</button>
       <p class="gbmd-status" id="gbmd-status" hidden></p>
     `;
-    headerRow.insertAdjacentElement("afterend", root);
+    insertAtAnchor(root, anchor);
 
     document.getElementById("gbmd-primary-btn").addEventListener("click", () => {
       if (deleting) return;
@@ -532,7 +573,13 @@
    * Narrow observation once mounted; until then watch body with subtree (SPA mounts deep).
    */
   function pickDomObserverTarget() {
-    if (!isMultiselectMounted()) return document.body;
+    if (!isRootPlaced()) {
+      return (
+        document.querySelector("[data-test-id='overflow-container']") ||
+        getChatsSection() ||
+        document.body
+      );
+    }
     const section = getChatsSection();
     if (!section) return document.body;
     if (selectMode) {
@@ -546,7 +593,7 @@
   }
 
   function shouldObserveSubtree(target) {
-    if (!isMultiselectMounted()) return true;
+    if (!isRootPlaced()) return true;
     if (target === document.body) return true;
     return Boolean(selectMode);
   }
@@ -559,16 +606,18 @@
 
   /** Cheap fallback if mutations are missed before the chats header exists. */
   function ensureMountPoll() {
-    if (isMultiselectMounted()) {
+    if (isRootPlaced()) {
       stopMountPoll();
       return;
     }
     if (mountPollId) return;
-    mountPollId = window.setInterval(() => {
+    const tick = () => {
       mountRoot();
       refreshDomObserver();
-      if (isMultiselectMounted()) stopMountPoll();
-    }, 1500);
+      if (isRootPlaced()) stopMountPoll();
+    };
+    tick();
+    mountPollId = window.setInterval(tick, 500);
   }
 
   function refreshDomObserver() {
@@ -586,9 +635,9 @@
   }
 
   function runDomWork() {
-    const mountedBefore = isMultiselectMounted();
+    const mountedBefore = isRootPlaced();
     mountRoot();
-    const mountedAfter = isMultiselectMounted();
+    const mountedAfter = isRootPlaced();
     if (mountedAfter) stopMountPoll();
     else ensureMountPoll();
     if (!domObserver || mountedBefore !== mountedAfter) refreshDomObserver();
@@ -600,7 +649,7 @@
     workScheduled = true;
     window.requestAnimationFrame(() => {
       workScheduled = false;
-      if (!selectMode && isMultiselectMounted()) {
+      if (!selectMode && isRootPlaced()) {
         mountRoot();
         return;
       }
@@ -616,10 +665,40 @@
     const run = () => bootstrap();
     window.setTimeout(run, 0);
     if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(run, { timeout: 3000 });
+      requestIdleCallback(run, { timeout: 1500 });
     }
+    ensureMountPoll();
+  }
+
+  function hookSpaNavigation() {
+    const onNav = () => scheduleDomWork();
+    window.addEventListener("popstate", onNav);
+    const wrap = (name) => {
+      const original = history[name];
+      history[name] = function (...args) {
+        const result = original.apply(this, args);
+        onNav();
+        return result;
+      };
+    };
+    wrap("pushState");
+    wrap("replaceState");
+  }
+
+  let lastInteractionMount = 0;
+  function onDocumentInteraction() {
+    if (isMultiselectMounted()) return;
+    const now = Date.now();
+    if (now - lastInteractionMount < 250) return;
+    lastInteractionMount = now;
+    runDomWork();
   }
 
   window.addEventListener("resize", onScrollOrResize, { passive: true });
+  hookSpaNavigation();
+  document.addEventListener("click", onDocumentInteraction, true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") runDomWork();
+  });
   startWhenIdle();
 })();
