@@ -12,27 +12,30 @@
   padding: 2px 12px 8px;
 }
 
-gem-nav-list-item.gbmd-select-mode-item {
-  position: relative;
+/* Checkboxes live in #gbmd-checkbox-rail — outside Gemini’s chat rows */
+#gbmd-checkbox-rail {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  pointer-events: none;
+  overflow: visible;
 }
 
-conversations-list.gbmd-select-active gem-nav-list-item.gbmd-select-mode-item a.mat-mdc-list-item {
-  padding-left: 34px;
+#gbmd-checkbox-rail[hidden] {
+  display: none !important;
 }
 
-gem-nav-list-item .gbmd-checkbox-wrapper {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
+#gbmd-checkbox-rail .gbmd-checkbox-wrapper {
+  position: fixed;
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  z-index: 2;
   pointer-events: auto;
+  z-index: 1;
 }
 
-gem-nav-list-item .gbmd-checkbox-wrapper[hidden] {
+#gbmd-checkbox-rail .gbmd-checkbox-wrapper[hidden] {
   display: none !important;
 }
 

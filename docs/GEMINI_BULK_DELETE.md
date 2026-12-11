@@ -4,10 +4,10 @@ Chrome extension for **[gemini.google.com](https://gemini.google.com)**. Select 
 
 ## Download
 
-**Latest:** [gemini-bulk-delete-v0.1.4.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.4.zip)
+**Latest:** [gemini-bulk-delete-v0.1.5.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.5.zip)
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.4.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.5.zip
 ```
 
 Unzip, then Chrome → `chrome://extensions` → **Developer mode** → **Load unpacked** → select the extracted folder.

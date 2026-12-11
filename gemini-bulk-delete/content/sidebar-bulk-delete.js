@@ -6,6 +6,7 @@
   "use strict";
 
   const ROOT_ID = "gbmd-root";
+  const RAIL_ID = "gbmd-checkbox-rail";
   const CHATS_SECTION_SEL =
     'expandable-section[data-test-id="chats-expandable-section"], expandable-section[storagekey="chats"]';
   const CONVERSATIONS_LIST_SEL = 'conversations-list[data-test-id="all-conversations"]';
@@ -116,15 +117,40 @@
     }
   }
 
+  function getSidebarRailAnchor() {
+    return (
+      document.querySelector("[data-test-id='overflow-container']") ||
+      getConversationsList()?.closest("infinite-scroller") ||
+      getChatsSection()
+    );
+  }
+
+  /** X coordinate (px) for checkboxes just outside the sidebar panel (green-line gutter). */
+  function getCheckboxRailX() {
+    const shell = getSidebarRailAnchor();
+    if (!shell) return null;
+    return shell.getBoundingClientRect().right + 10;
+  }
+
+  function ensureCheckboxRail() {
+    let rail = document.getElementById(RAIL_ID);
+    if (!rail) {
+      rail = document.createElement("div");
+      rail.id = RAIL_ID;
+      rail.className = "gbmd-checkbox-rail";
+      rail.setAttribute("aria-hidden", "true");
+      document.documentElement.appendChild(rail);
+    }
+    rail.hidden = !selectMode;
+    return rail;
+  }
+
   function removeAllCheckboxUi() {
+    document.getElementById(RAIL_ID)?.remove();
     for (const wrap of document.querySelectorAll(".gbmd-checkbox-wrapper[data-gbmd-checkbox]")) {
       wrap.remove();
     }
-    for (const item of document.querySelectorAll(`${CONVERSATION_SEL}.gbmd-select-mode-item`)) {
-      item.classList.remove("gbmd-select-mode-item");
-    }
-    const list = getConversationsList();
-    list?.classList.remove("gbmd-select-active");
+    getConversationsList()?.classList.remove("gbmd-select-active");
   }
 
   function setSelectMode(on) {
@@ -248,19 +274,22 @@
     };
   }
 
-  function ensureCheckboxOnItem(item, conversationId) {
-    let wrap = item.querySelector(":scope > .gbmd-checkbox-wrapper[data-gbmd-checkbox]");
+  function ensureCheckboxInRail(rail, conversationId) {
+    let wrap = Array.from(
+      rail.querySelectorAll(".gbmd-checkbox-wrapper[data-gbmd-checkbox]"),
+    ).find((w) => w.dataset.conversationId === conversationId);
     let cb;
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.className = "gbmd-checkbox-wrapper";
       wrap.setAttribute("data-gbmd-checkbox", "true");
+      wrap.dataset.conversationId = conversationId;
       cb = document.createElement("input");
       cb.type = "checkbox";
       cb.className = "gbmd-chat-checkbox";
       cb.addEventListener("click", (e) => e.stopPropagation());
       wrap.appendChild(cb);
-      item.appendChild(wrap);
+      rail.appendChild(wrap);
     } else {
       cb = wrap.querySelector("input.gbmd-chat-checkbox");
     }
@@ -268,11 +297,25 @@
     return wrap;
   }
 
+  function positionCheckboxWrap(wrap, item) {
+    const railX = getCheckboxRailX();
+    if (railX == null) return;
+    const rect = item.getBoundingClientRect();
+    wrap.style.top = `${rect.top + rect.height / 2}px`;
+    wrap.style.left = `${railX}px`;
+  }
+
   function syncCheckboxes() {
     if (!selectMode) return;
 
     const list = getConversationsList();
-    if (!list) return;
+    const rail = ensureCheckboxRail();
+    if (!list || !rail) return;
+
+    // Drop any legacy in-row checkboxes from older builds
+    for (const legacy of list.querySelectorAll(":scope .gbmd-checkbox-wrapper[data-gbmd-checkbox]")) {
+      legacy.remove();
+    }
 
     const liveIds = new Set();
     for (const item of getConversationItems()) {
@@ -283,24 +326,22 @@
       if (!conversationId) continue;
 
       liveIds.add(conversationId);
-      const wrap = ensureCheckboxOnItem(item, conversationId);
+      const wrap = ensureCheckboxInRail(rail, conversationId);
       wrap.hidden = false;
-      item.classList.add("gbmd-select-mode-item");
+      positionCheckboxWrap(wrap, item);
     }
 
-    // Drop checkboxes on recycled virtual rows that no longer match our id map
-    for (const wrap of list.querySelectorAll(":scope .gbmd-checkbox-wrapper[data-gbmd-checkbox]")) {
-      const item = wrap.closest(CONVERSATION_SEL);
-      const id = item ? conversationIdForItem(item) : null;
-      const cb = wrap.querySelector("input");
-      if (!item || !id || !liveIds.has(id)) {
-        if (cb?.dataset.conversationId) selectedIds.delete(cb.dataset.conversationId);
-        wrap.remove();
-        item?.classList.remove("gbmd-select-mode-item");
-      }
+    for (const wrap of rail.querySelectorAll(".gbmd-checkbox-wrapper[data-gbmd-checkbox]")) {
+      const id = wrap.dataset.conversationId;
+      if (!id || !liveIds.has(id)) wrap.remove();
     }
 
     updatePrimaryButton();
+  }
+
+  function repositionCheckboxRail() {
+    if (!selectMode) return;
+    syncCheckboxes();
   }
 
   function findConversationItemById(conversationId) {
@@ -404,7 +445,6 @@
   const scrollRoot =
     document.querySelector("infinite-scroller") ||
     document.querySelector("[data-test-id='overflow-container']");
-  scrollRoot?.addEventListener("scroll", () => {
-    if (selectMode) syncCheckboxes();
-  }, { passive: true });
+  scrollRoot?.addEventListener("scroll", () => repositionCheckboxRail(), { passive: true });
+  window.addEventListener("resize", () => repositionCheckboxRail(), { passive: true });
 })();
