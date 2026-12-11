@@ -16,9 +16,17 @@
   let selectMode = false;
   let deleting = false;
   let cancelRequested = false;
-  let observerScheduled = false;
+  let workScheduled = false;
   let railLayoutRaf = 0;
   let railFullSyncRaf = 0;
+  /** @type {MutationObserver | null} */
+  let domObserver = null;
+  /** @type {Element | null} */
+  let domObserverTarget = null;
+  let domObserverSubtree = false;
+  let scrollListenerBound = false;
+  /** @type {Element | null} */
+  let scrollTarget = null;
   /** @type {Set<string>} stable conversation ids (c_…) */
   const selectedIds = new Set();
   /** @type {Map<string, HTMLElement>} checkbox wrappers by conversation id */
@@ -163,11 +171,14 @@
     if (!on) {
       selectedIds.clear();
       removeAllCheckboxUi();
+      unbindScrollListeners();
     } else {
       getConversationsList()?.classList.add("gbmd-select-active");
+      bindScrollListeners();
     }
     syncCheckboxes();
     updatePrimaryButton();
+    refreshDomObserver();
   }
 
   function ensureModal() {
@@ -485,24 +496,99 @@
     window.setTimeout(() => setStatus(""), 4000);
   }
 
-  function onDomChange() {
-    if (observerScheduled) return;
-    observerScheduled = true;
+  function onScrollOrResize() {
+    if (selectMode) scheduleRailLayout(false);
+  }
+
+  function bindScrollListeners() {
+    if (scrollListenerBound) return;
+    scrollTarget =
+      document.querySelector("infinite-scroller") ||
+      document.querySelector("[data-test-id='overflow-container']");
+    scrollTarget?.addEventListener("scroll", onScrollOrResize, { passive: true });
+    scrollListenerBound = true;
+  }
+
+  function unbindScrollListeners() {
+    if (!scrollListenerBound) return;
+    scrollTarget?.removeEventListener("scroll", onScrollOrResize);
+    scrollTarget = null;
+    scrollListenerBound = false;
+  }
+
+  function disconnectDomObserver() {
+    domObserver?.disconnect();
+    domObserver = null;
+    domObserverTarget = null;
+  }
+
+  /** Keep observation narrow: body (no subtree) until chats exist; then only the chats subtree. */
+  function pickDomObserverTarget() {
+    const section = getChatsSection();
+    if (!section) return document.body;
+    if (selectMode) {
+      return (
+        section.querySelector("infinite-scroller") ||
+        getConversationsList() ||
+        section
+      );
+    }
+    return section;
+  }
+
+  function refreshDomObserver() {
+    const nextTarget = pickDomObserverTarget();
+    const nextSubtree = nextTarget !== document.body && selectMode;
+    if (domObserver && domObserverTarget === nextTarget && domObserverSubtree === nextSubtree) {
+      return;
+    }
+    disconnectDomObserver();
+    domObserverTarget = nextTarget;
+    domObserverSubtree = nextSubtree;
+    if (!domObserverTarget) return;
+    domObserver = new MutationObserver(scheduleDomWork);
+    domObserver.observe(domObserverTarget, { childList: true, subtree: nextSubtree });
+  }
+
+  function runDomWork() {
+    const rootBefore = document.getElementById(ROOT_ID);
+    const mountedBefore = rootBefore && rootBelongsToChatsSection(rootBefore);
+    mountRoot();
+    const rootAfter = document.getElementById(ROOT_ID);
+    const mountedAfter = rootAfter && rootBelongsToChatsSection(rootAfter);
+    if (!domObserver || mountedBefore !== mountedAfter) refreshDomObserver();
+    if (selectMode) scheduleRailLayout(true);
+  }
+
+  function scheduleDomWork() {
+    if (workScheduled) return;
+    workScheduled = true;
     window.requestAnimationFrame(() => {
-      observerScheduled = false;
-      mountRoot();
-      if (selectMode) scheduleRailLayout(true);
+      workScheduled = false;
+      const root = document.getElementById(ROOT_ID);
+      const mounted = root && rootBelongsToChatsSection(root);
+      if (!selectMode && mounted) {
+        mountRoot();
+        return;
+      }
+      runDomWork();
     });
   }
 
-  const observer = new MutationObserver(onDomChange);
-  observer.observe(document.body, { childList: true, subtree: true });
-  ensureModal();
-  setTimeout(mountRoot, 800);
+  function bootstrap() {
+    mountRoot();
+    refreshDomObserver();
+  }
 
-  const scrollRoot =
-    document.querySelector("infinite-scroller") ||
-    document.querySelector("[data-test-id='overflow-container']");
-  scrollRoot?.addEventListener("scroll", () => repositionCheckboxRail(), { passive: true });
-  window.addEventListener("resize", () => scheduleRailLayout(false), { passive: true });
+  function startWhenIdle() {
+    const run = () => bootstrap();
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(run, { timeout: 2500 });
+    } else {
+      window.setTimeout(run, 0);
+    }
+  }
+
+  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  startWhenIdle();
 })();
