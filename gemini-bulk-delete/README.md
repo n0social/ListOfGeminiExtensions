@@ -13,10 +13,10 @@ This extension fills the gap: **checkbox multi-select** on the **All** chats lis
 
 ## Download (GitHub)
 
-**[gemini-bulk-delete-v0.1.2.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.2.zip)**
+**[gemini-bulk-delete-v0.1.3.zip](https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.3.zip)**
 
 ```
-https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.2.zip
+https://github.com/n0social/SearchWithoutAi/raw/main/dist/gemini-bulk-delete-v0.1.3.zip
 ```
 
 Unzip → `chrome://extensions` → **Developer mode** → **Load unpacked** → choose the extracted folder.
