@@ -95,10 +95,36 @@
 }
 
 .gbmd-chat-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
   width: 18px;
   height: 18px;
+  margin: 0;
+  padding: 0;
   cursor: pointer;
-  accent-color: #a8c7fa;
+  border-radius: 6px;
+  border: 1.5px solid color-mix(in srgb, currentColor 42%, transparent);
+  background: transparent;
+  transition: border-color 0.12s ease;
+}
+
+.gbmd-chat-checkbox:hover {
+  border-color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.gbmd-chat-checkbox:checked {
+  background-color: transparent;
+  border-color: #a8c7fa;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2 6.4 11.1 12.5 4.9' stroke='%23a8c7fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 13px 13px;
+}
+
+.gbmd-chat-checkbox:focus-visible {
+  outline: 2px solid #a8c7fa;
+  outline-offset: 2px;
 }
 
 .gbmd-status {

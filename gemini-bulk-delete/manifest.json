@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemini Bulk Delete — Multi-select chats",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Select multiple Gemini sidebar chats and delete them in one batch—no more one-by-one ⋮ menus.",
   "permissions": ["storage"],
   "action": {
