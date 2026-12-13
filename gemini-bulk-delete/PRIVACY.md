@@ -1,6 +1,6 @@
 # Privacy — Gemini Bulk Delete
 
-**Extension:** Gemini Bulk Delete — Multi-select chats (Manifest V3)  
+**Extension:** Gemini Bulk Delete (Manifest V3)  
 **Repository:** https://github.com/n0social/SearchWithoutAi
 
 ## Summary

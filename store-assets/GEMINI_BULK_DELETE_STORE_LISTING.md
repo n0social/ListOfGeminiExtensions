@@ -4,7 +4,7 @@ Copy/paste for a **separate** Chrome Web Store item: **`gemini-bulk-delete/`**.
 
 **Dashboard:** [Chrome Web Store Developer Console](https://chrome.google.com/webstore/devconsole)
 
-**Package version:** `0.2.2` — see `gemini-bulk-delete/manifest.json`.
+**Package version:** `0.2.3` — see `gemini-bulk-delete/manifest.json`.
 
 ---
 
@@ -15,7 +15,7 @@ Copy/paste for a **separate** Chrome Web Store item: **`gemini-bulk-delete/`**.
 | **Store icon (required, exactly 128×128)** | [`icons/gemini-bulk-delete-store-icon-128x128.png`](icons/gemini-bulk-delete-store-icon-128x128.png) |
 | Same (alias) | [`icons/gemini-bulk-delete-store-128.png`](icons/gemini-bulk-delete-store-128.png) |
 | Promo / design source | [`icons/gemini-bulk-delete-store-512.png`](icons/gemini-bulk-delete-store-512.png) |
-| **Extension ZIP** | [`../dist/gemini-bulk-delete-v0.2.2.zip`](../dist/gemini-bulk-delete-v0.2.2.zip) — rebuild: `./scripts/package-gemini-bulk-delete.sh` |
+| **Extension ZIP** | [`../dist/gemini-bulk-delete-v0.2.3.zip`](../dist/gemini-bulk-delete-v0.2.3.zip) — rebuild: `./scripts/package-gemini-bulk-delete.sh` |
 | **Screenshots** | [`screenshots/gemini-bulk-delete/`](screenshots/gemini-bulk-delete/) (1280×800 recommended) |
 
 Regenerate toolbar + store icons:
@@ -36,10 +36,10 @@ English (United States)
 ### Item name (max 45 characters)
 
 ```text
-Gemini Bulk Delete: Multi-select Chats
+Gemini Bulk Delete
 ```
 
-(38 characters.)
+(18 characters.)
 
 ### Summary / short description (max 132 characters)
 
@@ -170,8 +170,8 @@ Suggested order when uploading:
 
 ## Submission checklist
 
-- [ ] `./scripts/package-gemini-bulk-delete.sh` → upload `dist/gemini-bulk-delete-v0.2.2.zip`  
-- [ ] `manifest.json` version **0.2.2** matches ZIP  
+- [ ] `./scripts/package-gemini-bulk-delete.sh` → upload `dist/gemini-bulk-delete-v0.2.3.zip`  
+- [ ] `manifest.json` version **0.2.3** matches ZIP  
 - [ ] Store icon **128×128**: `gemini-bulk-delete-store-icon-128x128.png`  
 - [ ] ≥1 screenshot uploaded from `screenshots/gemini-bulk-delete/`  
 - [ ] Privacy policy URL set to `gemini-bulk-delete/PRIVACY.md` on GitHub  
@@ -184,6 +184,12 @@ Suggested order when uploading:
 ---
 
 ## Version history (listing “What’s new”)
+
+### 0.2.3
+
+```text
+Extension display name set to “Gemini Bulk Delete” for clearer Chrome Web Store discovery.
+```
 
 ### 0.2.2
 
